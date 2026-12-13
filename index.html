@@ -521,7 +521,6 @@
 
     <!-- LIBRARY PANEL -->
     <div id="library" class="panel">
-      <!-- AI Generator inside Library -->
       <h3 class="section-title">🤖 სიტყვების დამატება AI-ით (დუბლიკატების გარეშე)</h3>
       <p class="help-text">
         ჩაწერე თავი ან თემა (მაგ: <em>Schritte international neu 1, Lektion 4 - დრო და დღის მონაკვეთები</em>) და AI ავტომატურად შეავსებს ბიბლიოთეკას ახალი სიტყვებით.
@@ -641,7 +640,6 @@
       return { singular, plural: plural || null };
     }
 
-    // Duplicate checker: compares normalized German singular & Georgian meaning
     function isDuplicateWord(ka, de, existingList = words) {
       const normKa = normalizeSpaces(ka).toLowerCase();
       const parsedNew = parseGermanForms(de);
@@ -759,7 +757,7 @@
         throw new Error('NO_KEY');
       }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
