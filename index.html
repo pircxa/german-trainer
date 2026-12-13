@@ -94,6 +94,44 @@
       display: block;
     }
 
+    /* Mode Selector */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .mode-switcher {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-btn {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     /* Practice Section */
     .stats-bar {
       display: flex;
@@ -333,7 +371,7 @@
   <div class="container">
     <header>
       <h1>🇩🇪 Deutsch Trainer</h1>
-      <p>შეიყვანე საკუთარი სიტყვები და ივარჯიშე წერაში (არტიკლი + მრავლობითი)</p>
+      <p>ივარჯიშე მხოლობით ფორმასა და მრავლობითში გადაყვანაში</p>
     </header>
 
     <div class="tabs">
@@ -343,6 +381,15 @@
 
     <!-- PRACTICE PANEL -->
     <div id="practice" class="panel active">
+      <div class="mode-switcher">
+        <button type="button" class="mode-btn active" id="modeSingularBtn" onclick="setMode('singular')">
+          1️⃣ მხოლობითი (ქართული → გერმანული)
+        </button>
+        <button type="button" class="mode-btn" id="modePluralBtn" onclick="setMode('plural')">
+          2️⃣ მრავლობითში გადაყვანა (Singular → Plural)
+        </button>
+      </div>
+
       <div id="practiceArea">
         <div class="stats-bar">
           <span id="progressText">სიტყვა: 1 / 1</span>
@@ -350,16 +397,16 @@
         </div>
 
         <div class="prompt-box">
-          <div class="prompt-label">დაწერე გერმანულად:</div>
+          <div class="prompt-label" id="promptLabel">დაწერე მხოლობითში (არტიკლით):</div>
           <div class="prompt-word" id="promptWord">—</div>
-          <div class="hint-text">ფორმატი: არტიკლი სიტყვა, მრავლობითი (მაგ: das Buch, die Bücher)</div>
+          <div class="hint-text" id="hintText">მაგალითად: das Buch</div>
         </div>
 
         <div class="input-group">
           <input
             type="text"
             id="answerInput"
-            placeholder="ჩაწერე გერმანული თარგმანი..."
+            placeholder="ჩაწერე პასუხი..."
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
@@ -396,7 +443,7 @@
       </div>
 
       <div id="noWordsPractice" class="empty-state" style="display: none;">
-        <p style="margin-bottom: 14px;">ბიბლიოთეკაში ჯერ სიტყვები არ გაქვს დამატებული.</p>
+        <p id="emptyPracticeMsg" style="margin-bottom: 14px;">ბიბლიოთეკაში ჯერ სიტყვები არ გაქვს დამატებული.</p>
         <button type="button" class="btn btn-primary" onclick="switchTab('library')">სიტყვების დამატება</button>
       </div>
     </div>
@@ -423,7 +470,7 @@
 
       <h3 class="section-title">📋 სიის ერთიანად ჩასმა (Bulk)</h3>
       <p class="bulk-help">
-        ჩააკოპირე მასწავლებლის სია. თითოეულ ხაზზე დაწერე: <strong>ქართული - გერმანული</strong><br />
+        ჩააკოპირე სია. თითოეულ ხაზზე დაწერე: <strong>ქართული - მხოლობითი, მრავლობითი</strong><br />
         მაგალითად:<br />
         მაგიდა - der Tisch, die Tische<br />
         სახლი - das Haus, die Häuser
@@ -451,12 +498,36 @@
     ];
 
     let words = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultWords;
+    let currentMode = 'singular'; // 'singular' | 'plural'
     let sessionQueue = [];
     let wrongWords = [];
     let currentIndex = 0;
     let correctCount = 0;
     let wrongCount = 0;
     let answeredCurrent = false;
+
+    function normalizeSpaces(str) {
+      return str.trim().replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ');
+    }
+
+    function parseGermanForms(deString) {
+      const clean = normalizeSpaces(deString);
+      const commaIdx = clean.indexOf(',');
+      if (commaIdx === -1) {
+        return { singular: clean, plural: null };
+      }
+      const singular = clean.slice(0, commaIdx).trim();
+      let plural = clean.slice(commaIdx + 1).trim();
+
+      // Remove parenthetical notes like "(მრავლობითის გარეშე)" if someone pasted them
+      if (plural.startsWith('(')) {
+        plural = null;
+      } else {
+        plural = plural.replace(/\s*\(.*?\)\s*/g, '').trim();
+      }
+
+      return { singular, plural: plural || null };
+    }
 
     function saveWords() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
@@ -474,6 +545,13 @@
       if (tabId === 'practice') {
         startSession(false);
       }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeSingularBtn').classList.toggle('active', mode === 'singular');
+      document.getElementById('modePluralBtn').classList.toggle('active', mode === 'plural');
+      startSession(false);
     }
 
     function insertChar(char) {
@@ -507,11 +585,23 @@
       const practiceArea = document.getElementById('practiceArea');
       const summaryArea = document.getElementById('summaryArea');
       const noWordsArea = document.getElementById('noWordsPractice');
+      const emptyMsg = document.getElementById('emptyPracticeMsg');
 
-      if (words.length === 0) {
+      let eligibleWords = words;
+      if (currentMode === 'plural') {
+        eligibleWords = words.filter(w => {
+          const parsed = parseGermanForms(w.de);
+          return parsed.singular && parsed.plural;
+        });
+      }
+
+      if (eligibleWords.length === 0) {
         practiceArea.style.display = 'none';
         summaryArea.style.display = 'none';
         noWordsArea.style.display = 'block';
+        emptyMsg.textContent = currentMode === 'plural'
+          ? 'ბიბლიოთეკაში არ მოიძებნა სიტყვები, რომლებსაც მრავლობითი ფორმა უწერია (მაგ: das Buch, die Bücher).'
+          : 'ბიბლიოთეკაში ჯერ სიტყვები არ გაქვს დამატებული.';
         return;
       }
 
@@ -519,7 +609,7 @@
       summaryArea.style.display = 'none';
       practiceArea.style.display = 'block';
 
-      const sourceList = onlyWrong && wrongWords.length > 0 ? wrongWords : words;
+      const sourceList = (onlyWrong && wrongWords.length > 0) ? wrongWords : eligibleWords;
       sessionQueue = shuffle(sourceList);
       wrongWords = [];
       currentIndex = 0;
@@ -531,11 +621,28 @@
     function loadCurrentWord() {
       answeredCurrent = false;
       const current = sessionQueue[currentIndex];
+      const parsed = parseGermanForms(current.de);
+
       document.getElementById('progressText').textContent = `სიტყვა: ${currentIndex + 1} / ${sessionQueue.length}`;
       document.getElementById('scoreText').textContent = `სწორი: ${correctCount} | შეცდომა: ${wrongCount}`;
-      document.getElementById('promptWord').textContent = current.ka;
 
+      const promptLabel = document.getElementById('promptLabel');
+      const promptWord = document.getElementById('promptWord');
+      const hintText = document.getElementById('hintText');
       const input = document.getElementById('answerInput');
+
+      if (currentMode === 'singular') {
+        promptLabel.textContent = 'დაწერე გერმანულად (მხოლობითი):';
+        promptWord.textContent = current.ka;
+        hintText.textContent = 'დაწერე არტიკლით (მაგ: das Buch)';
+        input.placeholder = 'ჩაწერე მხოლობითი ფორმა...';
+      } else {
+        promptLabel.textContent = 'გადაიყვანე მრავლობითში:';
+        promptWord.textContent = parsed.singular;
+        hintText.textContent = `მნიშვნელობა: ${current.ka} — დაწერე მრავლობითი ფორმა (მაგ: die Bücher)`;
+        input.placeholder = 'ჩაწერე მრავლობითი ფორმა (die ...)';
+      }
+
       input.value = '';
       input.disabled = false;
       input.focus();
@@ -548,10 +655,6 @@
       document.getElementById('nextRow').style.display = 'none';
     }
 
-    function normalizeSpaces(str) {
-      return str.trim().replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ');
-    }
-
     function checkAnswer() {
       if (answeredCurrent) return;
       const input = document.getElementById('answerInput');
@@ -562,13 +665,14 @@
       input.disabled = true;
 
       const current = sessionQueue[currentIndex];
-      const expected = normalizeSpaces(current.de);
+      const parsed = parseGermanForms(current.de);
+      const expected = currentMode === 'singular' ? parsed.singular : parsed.plural;
       const feedback = document.getElementById('feedbackBox');
 
       if (userAnswer === expected) {
         correctCount++;
         feedback.className = 'feedback correct';
-        feedback.innerHTML = `✅ <strong>სწორია!</strong> ${expected}`;
+        feedback.innerHTML = `✅ <strong>სწორია!</strong> ${expected} <br><small>სრული ფორმა: ${current.de} (${current.ka})</small>`;
       } else {
         wrongCount++;
         wrongWords.push(current);
@@ -577,7 +681,7 @@
         if (userAnswer.toLowerCase() === expected.toLowerCase()) {
           caseHint = '<br><small>💡 ყურადღება მიაქციე დიდ და პატარა ასოებს (არსებითი სახელი იწერება დიდი ასოთი).</small>';
         }
-        feedback.innerHTML = `❌ <strong>შეცდომაა.</strong><br>შენ დაწერე: <strong>${userAnswer}</strong><br>სწორია: <strong>${expected}</strong>${caseHint}`;
+        feedback.innerHTML = `❌ <strong>შეცდომაა.</strong><br>შენ დაწერე: <strong>${userAnswer}</strong><br>სწორია: <strong>${expected}</strong>${caseHint}<br><small>სრული ფორმა: ${current.de} (${current.ka})</small>`;
       }
 
       document.getElementById('scoreText').textContent = `სწორი: ${correctCount} | შეცდომა: ${wrongCount}`;
