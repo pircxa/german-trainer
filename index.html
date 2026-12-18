@@ -3,1166 +3,745 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deutsch Trainer — გერმანული სიტყვების ტრენერი</title>
+  <title>გერმანული ლექსიკონი — მრავლობითის ავტო-გენერაცია</title>
   <style>
     :root {
       --bg: #0f172a;
+      --panel: #111827;
       --card: #1e293b;
-      --card-hover: #263349;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --ai: #a855f7;
-      --ai-hover: #9333ea;
-      --success: #22c55e;
-      --error: #ef4444;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
       --border: #334155;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      background-color: var(--bg);
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 720px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    header h1 {
-      font-size: 1.75rem;
-      margin-bottom: 6px;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 12px 8px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-    }
-
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    /* Mode Selector */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 520px) {
-      .mode-switcher {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .mode-btn {
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--muted);
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-      text-align: center;
-    }
-
-    .mode-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .mode-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Practice Section */
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.5);
-      padding: 10px 14px;
-      border-radius: 10px;
-    }
-
-    .prompt-box {
-      text-align: center;
-      padding: 28px 16px;
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 12px;
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
-    }
-
-    .prompt-label {
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-    }
-
-    .prompt-word {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .hint-text {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    input[type="text"], input[type="password"], select, textarea {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .umlaut-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .umlaut-btn {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .umlaut-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .btn {
-      padding: 13px 20px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      color: #fff;
-    }
-
-    .btn-ai {
-      background: var(--ai);
-      color: #fff;
-    }
-
-    .btn-ai:hover:not(:disabled) {
-      background: var(--ai-hover);
-    }
-
-    .btn-secondary {
-      background: #334155;
-      color: var(--text);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #475569;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--error);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 6px 12px;
-      font-size: 0.85rem;
-    }
-
-    .btn-danger:hover {
-      background: var(--error);
-      color: #fff;
-    }
-
-    .feedback {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      display: none;
       line-height: 1.5;
     }
 
-    .feedback.correct {
-      display: block;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid var(--success);
-      color: #86efac;
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
     }
 
-    .feedback.wrong {
-      display: block;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid var(--error);
-      color: #fca5a5;
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
     }
 
-    .feedback strong {
-      color: #fff;
-    }
-
-    .ai-explanation-box {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 10px;
-      background: rgba(168, 85, 247, 0.12);
-      border: 1px solid rgba(168, 85, 247, 0.4);
-      color: #e9d5ff;
-      font-size: 0.94rem;
-      line-height: 1.55;
-      display: none;
-      white-space: pre-line;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
-    .action-row .btn {
-      flex: 1;
-      min-width: 160px;
-    }
-
-    /* Library & AI Sections */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .ai-gen-grid {
-      display: grid;
-      grid-template-columns: 1fr 130px;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 560px) {
-      .form-grid, .ai-gen-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .section-title {
-      font-size: 1.08rem;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 22px 0;
-    }
-
-    .help-text {
-      font-size: 0.86rem;
+    .subtitle {
       color: var(--muted);
-      margin-bottom: 10px;
-      line-height: 1.45;
+      margin: 0 0 20px;
+      font-size: 0.95rem;
     }
 
-    .status-toast {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      display: none;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+      align-items: start;
     }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent-2); color: #052e16; }
+    .btn-secondary { background: var(--accent); color: #082f49; }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    .status.ok { color: #86efac; }
+    .status.err { color: #fca5a5; }
+    .status.warn { color: #fde68a; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar input { flex: 1; min-width: 180px; }
+    .toolbar select { width: auto; }
 
     .word-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 360px;
+      max-height: 640px;
       overflow-y: auto;
       padding-right: 4px;
     }
 
     .word-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
+      background: var(--card);
       border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 10px;
-      gap: 12px;
+      border-radius: 12px;
+      padding: 12px 14px;
     }
 
-    .word-ka {
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 4px;
+    .word-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
 
     .word-de {
-      font-size: 0.95rem;
-      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
+    .word-pl {
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .word-ka {
       color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .word-note {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-top: 6px;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
     }
 
     .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+
+    details.settings {
+      margin-bottom: 18px;
+    }
+
+    details.settings summary {
+      cursor: pointer;
+      color: var(--accent);
       font-weight: 600;
-      margin-left: 6px;
+      margin-bottom: 10px;
     }
 
-    .badge-ok {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-    }
-
-    .badge-off {
-      background: rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
+    .small-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>🇩🇪 Deutsch Trainer</h1>
-      <p>მხოლობითი, მრავლობითი და AI ასისტენტი</p>
-    </header>
+    <h1>გერმანული ლექსიკონი</h1>
+    <p class="subtitle">ჩაწერე ქართული და გერმანული მხოლობითი — მრავლობითი ავტომატურად შეივსება და შეინახება ბიბლიოთეკაში.</p>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('practice')">✍️ ვარჯიში</button>
-      <button class="tab-btn" onclick="switchTab('library')">📚 ბიბლიოთეკა (<span id="wordCount">0</span>)</button>
-      <button class="tab-btn" onclick="switchTab('aiSettings')">🤖 AI <span id="aiNavDot"></span></button>
-    </div>
-
-    <!-- PRACTICE PANEL -->
-    <div id="practice" class="panel active">
-      <div class="mode-switcher">
-        <button type="button" class="mode-btn active" id="modeSingularBtn" onclick="setMode('singular')">
-          1️⃣ მხოლობითი (ქართული → გერმანული)
-        </button>
-        <button type="button" class="mode-btn" id="modePluralBtn" onclick="setMode('plural')">
-          2️⃣ მრავლობითში გადაყვანა (Singular → Plural)
-        </button>
+    <details class="card settings">
+      <summary>API პარამეტრები (Proxy URL ან Gemini API Key)</summary>
+      <div class="field">
+        <label for="proxy-url-input">Proxy / Worker Endpoint (რეკომენდებული GitHub Pages-ისთვის)</label>
+        <input id="proxy-url-input" type="url" placeholder="მაგ: https://your-worker.workers.dev/german-plural" />
+        <div class="small-note">თუ Proxy URL ცარიელია, გამოიყენება ქვემოთ ჩაწერილი API Key პირდაპირ ბრაუზერიდან.</div>
       </div>
+      <div class="field">
+        <label for="api-key-input">Gemini API Key (მხოლოდ ლოკალური ტესტისთვის)</label>
+        <input id="api-key-input" type="password" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label for="model-input">მოდელი</label>
+        <input id="model-input" type="text" value="gemini-2.5-flash" />
+      </div>
+      <div class="btn-row">
+        <button id="save-settings-btn" class="btn-secondary" type="button">პარამეტრების შენახვა</button>
+      </div>
+    </details>
 
-      <div id="practiceArea">
-        <div class="stats-bar">
-          <span id="progressText">სიტყვა: 1 / 1</span>
-          <span id="scoreText">სწორი: 0 | შეცდომა: 0</span>
-        </div>
+    <div class="grid">
+      <section class="card">
+        <h2>ახალი სიტყვის დამატება</h2>
 
-        <div class="prompt-box">
-          <div class="prompt-label" id="promptLabel">დაწერე მხოლობითში (არტიკლით):</div>
-          <div class="prompt-word" id="promptWord">—</div>
-          <div class="hint-text" id="hintText">მაგალითად: das Buch</div>
-        </div>
-
-        <div class="input-group">
-          <input
-            type="text"
-            id="answerInput"
-            placeholder="ჩაწერე პასუხი..."
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-          />
-
-          <div class="umlaut-bar">
-            <button type="button" class="umlaut-btn" onclick="insertChar('ä')">ä</button>
-            <button type="button" class="umlaut-btn" onclick="insertChar('ö')">ö</button>
-            <button type="button" class="umlaut-btn" onclick="insertChar('ü')">ü</button>
-            <button type="button" class="umlaut-btn" onclick="insertChar('ß')">ß</button>
-            <button type="button" class="umlaut-btn" onclick="insertChar('Ä')">Ä</button>
-            <button type="button" class="umlaut-btn" onclick="insertChar('Ö')">Ö</button>
-            <button type="button" class="umlaut-btn" onclick="insertChar('Ü')">Ü</button>
+        <form id="word-form">
+          <div class="field">
+            <label for="ka-input">ქართული მნიშვნელობა</label>
+            <input id="ka-input" type="text" placeholder="მაგ: ვაშლი" required />
           </div>
 
-          <button type="button" class="btn btn-primary" id="checkBtn" onclick="checkAnswer()">შემოწმება (Enter)</button>
+          <div class="field">
+            <label for="de-sg-input">გერმანული მხოლობითი (არტიკლით ან უარტიკლოდ)</label>
+            <input id="de-sg-input" type="text" placeholder="მაგ: Apfel ან der Apfel" required />
+          </div>
+
+          <div class="btn-row">
+            <button id="generate-btn" class="btn-secondary" type="button">მრავლობითის გენერაცია</button>
+            <button id="auto-toggle-btn" class="btn-ghost" type="button">ავტო-გენერაცია: ჩართული</button>
+          </div>
+          <div id="status-box" class="status"></div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+          <div class="row-2">
+            <div class="field">
+              <label for="gender-input">არტიკლი</label>
+              <select id="gender-input">
+                <option value="">ავტო</option>
+                <option value="der">der</option>
+                <option value="die">die</option>
+                <option value="das">das</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="de-pl-input">მრავლობითი (რედაქტირებადი)</label>
+              <input id="de-pl-input" type="text" placeholder="მაგ: die Äpfel" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rule-input">წესი / ტიპი</label>
+            <input id="rule-input" type="text" placeholder="მაგ: Umlaut (a -> ä), -en, -e, უმრავლობითო" />
+          </div>
+
+          <div class="field">
+            <label for="note-input">შენიშვნა / ალტერნატიული ფორმები</label>
+            <textarea id="note-input" placeholder="აქ გამოჩნდება გამონაკლისები ან ვარიანტები..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">ბიბლიოთეკაში შენახვა</button>
+            <button type="button" id="clear-form-btn" class="btn-ghost">გასუფთავება</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>ბიბლიოთეკა</span>
+          <span id="count-badge" class="badge">0 სიტყვა</span>
+        </h2>
+
+        <div class="toolbar">
+          <input id="search-input" type="search" placeholder="ძიება (ქართულად / გერმანულად)..." />
+          <select id="filter-select">
+            <option value="all">ყველა</option>
+            <option value="reviewed">გადამოწმებული</option>
+            <option value="unreviewed">გადასამოწმებელი</option>
+          </select>
         </div>
 
-        <div id="feedbackBox" class="feedback"></div>
-        <div id="aiExplainBox" class="ai-explanation-box"></div>
-
-        <div class="action-row" id="nextRow" style="display: none;">
-          <button type="button" class="btn btn-ai" id="aiExplainBtn" onclick="explainWithAI()" style="display: none;">🤖 AI ახსნა და მაგალითი</button>
-          <button type="button" class="btn btn-primary" onclick="nextWord()">შემდეგი სიტყვა →</button>
+        <div class="btn-row" style="margin-bottom: 12px;">
+          <button id="export-btn" class="btn-ghost" type="button">JSON ექსპორტი</button>
+          <label class="btn-ghost" style="margin: 0; cursor: pointer;">
+            JSON იმპორტი
+            <input id="import-input" type="file" accept="application/json" style="display: none;" />
+          </label>
         </div>
-      </div>
 
-      <div id="summaryArea" style="display: none; text-align: center; padding: 20px 0;">
-        <h2 style="margin-bottom: 10px;">🎉 წრე დასრულებულია!</h2>
-        <p id="summaryStats" style="color: var(--muted); margin-bottom: 20px; font-size: 1.05rem;"></p>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" onclick="startSession(false)">თავიდან დაწყება</button>
-          <button type="button" class="btn btn-secondary" id="retryWrongBtn" onclick="startSession(true)">მხოლოდ შეცდომების გამეორება</button>
-        </div>
-      </div>
-
-      <div id="noWordsPractice" class="empty-state" style="display: none;">
-        <p id="emptyPracticeMsg" style="margin-bottom: 14px;">ბიბლიოთეკაში ჯერ სიტყვები არ გაქვს დამატებული.</p>
-        <button type="button" class="btn btn-primary" onclick="switchTab('library')">სიტყვების დამატება</button>
-      </div>
-    </div>
-
-    <!-- LIBRARY PANEL -->
-    <div id="library" class="panel">
-      <h3 class="section-title">🤖 სიტყვების დამატება AI-ით (დუბლიკატების გარეშე)</h3>
-      <p class="help-text">
-        ჩაწერე თავი ან თემა (მაგ: <em>Schritte international neu 1, Lektion 4 - დრო და დღის მონაკვეთები</em>) და AI ავტომატურად შეავსებს ბიბლიოთეკას ახალი სიტყვებით.
-      </p>
-      <div class="ai-gen-grid">
-        <input type="text" id="aiTopicInput" placeholder="თემა ან თავი (მაგ: Lektion 4 - Uhrzeit)" />
-        <select id="aiCountSelect">
-          <option value="10">10 სიტყვა</option>
-          <option value="15" selected>15 სიტყვა</option>
-          <option value="20">20 სიტყვა</option>
-        </select>
-      </div>
-      <button type="button" class="btn btn-ai" id="aiGenerateBtn" style="width: 100%;" onclick="generateWordsWithAI()">✨ AI-ით სიტყვების გენერაცია</button>
-      <div id="aiGenStatus" class="status-toast"></div>
-
-      <div class="divider"></div>
-
-      <h3 class="section-title">➕ ახალი სიტყვის ხელით დამატება</h3>
-      <div class="form-grid">
-        <input type="text" id="kaInput" placeholder="ქართულად (მაგ: წიგნი)" />
-        <input type="text" id="deInput" placeholder="გერმანულად (მაგ: das Buch, die Bücher)" />
-      </div>
-      <div class="umlaut-bar" style="margin-bottom: 12px;">
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('ä')">ä</button>
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('ö')">ö</button>
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('ü')">ü</button>
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('ß')">ß</button>
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('Ä')">Ä</button>
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('Ö')">Ö</button>
-        <button type="button" class="umlaut-btn" onclick="insertCharLibrary('Ü')">Ü</button>
-      </div>
-      <button type="button" class="btn btn-primary" style="width: 100%;" onclick="addSingleWord()">დამატება ბიბლიოთეკაში</button>
-
-      <div class="divider"></div>
-
-      <h3 class="section-title">📋 სიის ერთიანად ჩასმა (Bulk)</h3>
-      <p class="help-text">
-        ფორმატი: <strong>ქართული - მხოლობითი, მრავლობითი</strong> (უკვე არსებული სიტყვები ავტომატურად გამოიტოვება).
-      </p>
-      <textarea id="bulkInput" rows="4" placeholder="მაგიდა - der Tisch, die Tische&#10;სახლი - das Haus, die Häuser"></textarea>
-      <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="addBulkWords()">სიის დამატება</button>
-      <div id="libraryStatus" class="status-toast"></div>
-
-      <div class="divider"></div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
-        <h3 class="section-title" style="margin-bottom: 0;">შენახული სიტყვები</h3>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;" onclick="removeExistingDuplicates()">დუბლიკატების გაწმენდა</button>
-          <button type="button" class="btn btn-danger" onclick="clearAllWords()">ყველას წაშლა</button>
-        </div>
-      </div>
-      <div class="word-list" id="wordList"></div>
-    </div>
-
-    <!-- AI SETTINGS PANEL -->
-    <div id="aiSettings" class="panel">
-      <h3 class="section-title">
-        🔐 Gemini API გასაღები
-        <span id="aiStatusBadge" class="badge badge-off">გამორთულია</span>
-      </h3>
-      <p class="help-text">
-        გასაღები ინახება <strong>მხოლოდ შენს ბრაუზერში (localStorage)</strong> და არასდროს იტვირთება GitHub-ზე.
-        უფასო გასაღების აღება შეგიძლია <strong>Google AI Studio</strong>-დან (`aistudio.google.com`).
-      </p>
-
-      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
-        <input type="password" id="apiKeyInput" placeholder="ჩასვი შენი Gemini API Key (AIzaSy...)" />
-        <div style="display: flex; gap: 10px;">
-          <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveApiKey()">გასაღების შენახვა</button>
-          <button type="button" class="btn btn-danger" style="padding: 13px 18px; font-size: 0.95rem;" onclick="clearApiKey()">წაშლა</button>
-        </div>
-      </div>
-      <div id="apiKeyToast" class="status-toast"></div>
+        <div id="word-list" class="word-list"></div>
+      </section>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'german_vocab_list_v1';
-    const API_KEY_STORAGE = 'gemini_user_api_key_v1';
+    const STORAGE_KEYS = {
+      library: "de_vocab_library_v1",
+      cache: "de_plural_cache_v1",
+      settings: "de_vocab_settings_v1"
+    };
 
-    const defaultWords = [
-      { id: 1, ka: 'წიგნი', de: 'das Buch, die Bücher' },
-      { id: 2, ka: 'მაგიდა', de: 'der Tisch, die Tische' },
-      { id: 3, ka: 'ჩანთა', de: 'die Tasche, die Taschen' }
-    ];
+    const els = {
+      proxyUrl: document.getElementById("proxy-url-input"),
+      apiKey: document.getElementById("api-key-input"),
+      model: document.getElementById("model-input"),
+      saveSettings: document.getElementById("save-settings-btn"),
 
-    let words = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultWords;
-    let currentMode = 'singular';
-    let sessionQueue = [];
-    let wrongWords = [];
-    let currentIndex = 0;
-    let correctCount = 0;
-    let wrongCount = 0;
-    let answeredCurrent = false;
-    let lastUserAnswer = '';
+      form: document.getElementById("word-form"),
+      ka: document.getElementById("ka-input"),
+      deSg: document.getElementById("de-sg-input"),
+      gender: document.getElementById("gender-input"),
+      dePl: document.getElementById("de-pl-input"),
+      rule: document.getElementById("rule-input"),
+      note: document.getElementById("note-input"),
+      generateBtn: document.getElementById("generate-btn"),
+      autoToggleBtn: document.getElementById("auto-toggle-btn"),
+      clearFormBtn: document.getElementById("clear-form-btn"),
+      statusBox: document.getElementById("status-box"),
 
-    function normalizeSpaces(str) {
-      return str.trim().replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ');
-    }
+      search: document.getElementById("search-input"),
+      filter: document.getElementById("filter-select"),
+      countBadge: document.getElementById("count-badge"),
+      wordList: document.getElementById("word-list"),
+      exportBtn: document.getElementById("export-btn"),
+      importInput: document.getElementById("import-input")
+    };
 
-    function parseGermanForms(deString) {
-      const clean = normalizeSpaces(deString);
-      const commaIdx = clean.indexOf(',');
-      if (commaIdx === -1) {
-        return { singular: clean, plural: null };
-      }
-      const singular = clean.slice(0, commaIdx).trim();
-      let plural = clean.slice(commaIdx + 1).trim();
+    let library = loadJson(STORAGE_KEYS.library, []);
+    let pluralCache = loadJson(STORAGE_KEYS.cache, {});
+    let settings = loadJson(STORAGE_KEYS.settings, {
+      proxyUrl: "",
+      apiKey: "",
+      model: "gemini-2.5-flash",
+      autoGenerate: true
+    });
 
-      if (plural.startsWith('(')) {
-        plural = null;
-      } else {
-        plural = plural.replace(/\s*\(.*?\)\s*/g, '').trim();
-      }
+    let debounceTimer = null;
+    let userEditedPlural = false;
+    let lastAutoKey = "";
 
-      return { singular, plural: plural || null };
-    }
-
-    function isDuplicateWord(ka, de, existingList = words) {
-      const normKa = normalizeSpaces(ka).toLowerCase();
-      const parsedNew = parseGermanForms(de);
-      const normSingular = parsedNew.singular.toLowerCase();
-
-      return existingList.some(item => {
-        const existingKa = normalizeSpaces(item.ka).toLowerCase();
-        const existingSingular = parseGermanForms(item.de).singular.toLowerCase();
-        return existingSingular === normSingular || existingKa === normKa;
-      });
-    }
-
-    function addWordsSafely(candidates) {
-      let addedCount = 0;
-      let skippedCount = 0;
-
-      candidates.forEach((item, idx) => {
-        const ka = normalizeSpaces(item.ka || '');
-        const de = normalizeSpaces(item.de || '');
-        if (!ka || !de) return;
-
-        if (isDuplicateWord(ka, de, words)) {
-          skippedCount++;
-        } else {
-          words.unshift({ id: Date.now() + idx + Math.random(), ka, de });
-          addedCount++;
-        }
-      });
-
-      if (addedCount > 0) {
-        saveWords();
-      }
-      return { addedCount, skippedCount };
-    }
-
-    function removeExistingDuplicates() {
-      const unique = [];
-      let removed = 0;
-
-      words.forEach(w => {
-        if (!isDuplicateWord(w.ka, w.de, unique)) {
-          unique.push(w);
-        } else {
-          removed++;
-        }
-      });
-
-      if (removed > 0) {
-        words = unique;
-        saveWords();
-        showToast('libraryStatus', `წაიშალა ${removed} დუბლიკატი სიტყვა.`);
-      } else {
-        showToast('libraryStatus', 'ბიბლიოთეკაში დუბლიკატები არ მოიძებნა.');
-      }
-    }
-
-    function showToast(elementId, message) {
-      const el = document.getElementById(elementId);
-      el.textContent = message;
-      el.style.display = 'block';
-      setTimeout(() => {
-        el.style.display = 'none';
-      }, 5000);
-    }
-
-    function saveWords() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-      document.getElementById('wordCount').textContent = words.length;
-      renderWordList();
-    }
-
-    function getApiKey() {
-      return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
-    }
-
-    function updateAiKeyUI() {
-      const key = getApiKey();
-      const badge = document.getElementById('aiStatusBadge');
-      const dot = document.getElementById('aiNavDot');
-      const input = document.getElementById('apiKeyInput');
-
-      if (key) {
-        badge.textContent = 'აქტიურია';
-        badge.className = 'badge badge-ok';
-        dot.textContent = '🟢';
-        input.value = key;
-      } else {
-        badge.textContent = 'გამორთულია';
-        badge.className = 'badge badge-off';
-        dot.textContent = '';
-        input.value = '';
-      }
-    }
-
-    function saveApiKey() {
-      const val = document.getElementById('apiKeyInput').value.trim();
-      if (!val) {
-        showToast('apiKeyToast', 'ჩასვი API გასაღები შენახვამდე.');
-        return;
-      }
-      localStorage.setItem(API_KEY_STORAGE, val);
-      updateAiKeyUI();
-      showToast('apiKeyToast', '✅ გასაღები შენახულია მხოლოდ შენს ბრაუზერში!');
-    }
-
-    function clearApiKey() {
-      localStorage.removeItem(API_KEY_STORAGE);
-      updateAiKeyUI();
-      showToast('apiKeyToast', 'გასაღები წაიშალა ბრაუზერიდან.');
-    }
-
-    async function callGemini(promptText) {
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        throw new Error('NO_KEY');
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }]
-        })
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `API შეცდომა (${response.status})`);
-      }
-
-      const data = await response.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    }
-
-    async function generateWordsWithAI() {
-      const topic = document.getElementById('aiTopicInput').value.trim();
-      const count = document.getElementById('aiCountSelect').value;
-
-      if (!getApiKey()) {
-        switchTab('aiSettings');
-        showToast('apiKeyToast', 'ჯერ ჩასვი შენი Gemini API გასაღები აქ.');
-        return;
-      }
-
-      if (!topic) {
-        showToast('aiGenStatus', 'ჩაწერე თემა ან თავის სახელი (მაგ: Lektion 4).');
-        return;
-      }
-
-      const btn = document.getElementById('aiGenerateBtn');
-      btn.disabled = true;
-      btn.textContent = '⏳ AI აგენერირებს სიტყვებს...';
-
-      const existingGerman = words.slice(0, 120).map(w => parseGermanForms(w.de).singular).join(', ');
-
-      const prompt = `შენ ხარ გერმანული ენის (A1 დონე, Schritte international neu 1) მასწავლებელი.
-მოამზადე ზუსტად ${count} ახალი გერმანული სიტყვა თემაზე: "${topic}".
-არ გაიმეორო ეს უკვე არსებული სიტყვები: [${existingGerman}].
-
-მკაცრი ფორმატის წესები (დააბრუნე მხოლოდ სია, ყოველგვარი შესავლისა და კომენტარის გარეშე):
-თითოეულ ხაზზე დაწერე:
-ქართული თარგმანი - არტიკლი მხოლობითი, არტიკლი მრავლობითი
-
-მაგალითები:
-მაგიდა - der Tisch, die Tische
-საათი - die Uhr, die Uhren
-დრო - die Zeit
-წაკითხვა - lesen
-
-არსებით სახელებს აუცილებლად მიუწერე der/die/das და მრავლობითი ფორმა (თუ აქვს).`;
-
+    function loadJson(key, fallback) {
       try {
-        const reply = await callGemini(prompt);
-        const lines = reply.split('\n');
-        const parsedCandidates = [];
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
-        lines.forEach(line => {
-          const clean = line.replace(/^[-*•\d.)\s]+/, '').trim();
-          const sep = clean.includes(' - ') ? ' - ' : (clean.includes('-') ? '-' : null);
-          if (!sep) return;
-          const parts = clean.split(sep);
-          const ka = parts[0].trim();
-          const de = parts.slice(1).join(sep).trim();
-          if (ka && de) {
-            parsedCandidates.push({ ka, de });
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function setStatus(msg, type = "") {
+      els.statusBox.textContent = msg;
+      els.statusBox.className = `status ${type}`;
+    }
+
+    function normalizeKey(ka, deSg) {
+      const cleanDe = deSg.trim().toLowerCase().replace(/^(der|die|das)\s+/, "");
+      return `${ka.trim().toLowerCase()}::${cleanDe}`;
+    }
+
+    function hydrateSettingsUI() {
+      els.proxyUrl.value = settings.proxyUrl || "";
+      els.apiKey.value = settings.apiKey || "";
+      els.model.value = settings.model || "gemini-2.5-flash";
+      els.autoToggleBtn.textContent = `ავტო-გენერაცია: ${settings.autoGenerate ? "ჩართული" : "გამორთული"}`;
+    }
+
+    els.saveSettings.addEventListener("click", () => {
+      settings = {
+        ...settings,
+        proxyUrl: els.proxyUrl.value.trim(),
+        apiKey: els.apiKey.value.trim(),
+        model: els.model.value.trim() || "gemini-2.5-flash"
+      };
+      saveJson(STORAGE_KEYS.settings, settings);
+      setStatus("პარამეტრები შენახულია.", "ok");
+    });
+
+    els.autoToggleBtn.addEventListener("click", () => {
+      settings.autoGenerate = !settings.autoGenerate;
+      saveJson(STORAGE_KEYS.settings, settings);
+      hydrateSettingsUI();
+    });
+
+    els.dePl.addEventListener("input", () => {
+      userEditedPlural = true;
+    });
+
+    async function callGeminiPlural(ka, deSingular) {
+      const promptPayload = {
+        ka,
+        deSingular
+      };
+
+      // 1) თუ Proxy/Worker URL მითითებულია, ჯერ მას გამოიძახებს
+      if (settings.proxyUrl) {
+        const res = await fetch(settings.proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(promptPayload)
+        });
+        if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+        return await res.json();
+      }
+
+      // 2) პირდაპირი Gemini API (მხოლოდ ლოკალური ტესტისთვის)
+      if (!settings.apiKey) {
+        throw new Error("ჩაწერე Proxy URL ან Gemini API Key პარამეტრებში.");
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+
+      const body = {
+        systemInstruction: {
+          parts: [{
+            text:
+              "You are a German lexicography assistant for a vocabulary app. " +
+              "Given a Georgian meaning and a German singular noun (with or without article), " +
+              "return ONLY valid JSON matching the schema. Infer gender if omitted. " +
+              "If multiple plurals exist by meaning, put the primary one in de_plural and explain alternatives in Georgian in note. " +
+              "If no plural exists, set de_plural to null and explain in Georgian in note."
+          }]
+        },
+        contents: [{
+          role: "user",
+          parts: [{ text: `ქართული: ${ka}\nგერმანული მხოლობითი: ${deSingular}` }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              gender: { type: "STRING", nullable: true },
+              de_singular: { type: "STRING" },
+              de_plural: { type: "STRING", nullable: true },
+              plural_rule: { type: "STRING", nullable: true },
+              note: { type: "STRING", nullable: true }
+            },
+            required: ["gender", "de_singular", "de_plural", "plural_rule", "note"]
           }
-        });
-
-        const { addedCount, skippedCount } = addWordsSafely(parsedCandidates);
-        showToast(
-          'aiGenStatus',
-          `✅ AI-მ დაამატა ${addedCount} ახალი სიტყვა.` + (skippedCount > 0 ? ` (${skippedCount} დუბლიკატი გამოიტოვა)` : '')
-        );
-      } catch (err) {
-        showToast('aiGenStatus', `❌ შეცდომა: ${err.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ AI-ით სიტყვების გენერაცია';
-      }
-    }
-
-    async function explainWithAI() {
-      if (!getApiKey()) {
-        switchTab('aiSettings');
-        showToast('apiKeyToast', 'AI ახსნისთვის ჯერ ჩასვი შენი API გასაღები.');
-        return;
-      }
-
-      const current = sessionQueue[currentIndex];
-      const parsed = parseGermanForms(current.de);
-      const expected = currentMode === 'singular' ? parsed.singular : parsed.plural;
-      const modeDesc = currentMode === 'singular' ? 'ქართულიდან მხოლობითში გადაყვანა' : 'მხოლობითიდან მრავლობითში გადაყვანა';
-
-      const btn = document.getElementById('aiExplainBtn');
-      const box = document.getElementById('aiExplainBox');
-      btn.disabled = true;
-      btn.textContent = '⏳ AI ფიქრობს...';
-      box.style.display = 'block';
-      box.textContent = 'მზადდება ახსნა...';
-
-      const prompt = `მოსწავლე სწავლობს გერმანულს (A1 დონე).
-სავარჯიშო რეჟიმი: ${modeDesc}.
-სიტყვა: ${current.ka} (${current.de}).
-სწორი პასუხი იყო: "${expected}", მოსწავლემ დაწერა: "${lastUserAnswer}".
-მოკლედ (3-4 წინადადებით) ქართულად აუხსენი:
-1) რა შეცდომა დაუშვა (არტიკლი, მრავლობითის დაბოლოება, უმლაუტი ან მართლწერა).
-2) მოიყვანე 1 მარტივი გერმანული წინადადება ამ სიტყვით და ქართული თარგმანით.`;
-
-      try {
-        const explanation = await callGemini(prompt);
-        box.textContent = explanation.trim();
-      } catch (err) {
-        box.textContent = `შეცდომა AI-სთან დაკავშირებისას: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🤖 AI ახსნა და მაგალითი';
-      }
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
-
-      document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
-      document.getElementById(tabId).classList.add('active');
-
-      if (tabId === 'practice') {
-        startSession(false);
-      }
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById('modeSingularBtn').classList.toggle('active', mode === 'singular');
-      document.getElementById('modePluralBtn').classList.toggle('active', mode === 'plural');
-      startSession(false);
-    }
-
-    function insertChar(char) {
-      const input = document.getElementById('answerInput');
-      const start = input.selectionStart;
-      const end = input.selectionEnd;
-      input.value = input.value.substring(0, start) + char + input.value.substring(end);
-      input.focus();
-      input.setSelectionRange(start + 1, start + 1);
-    }
-
-    function insertCharLibrary(char) {
-      const input = document.getElementById('deInput');
-      const start = input.selectionStart;
-      const end = input.selectionEnd;
-      input.value = input.value.substring(0, start) + char + input.value.substring(end);
-      input.focus();
-      input.setSelectionRange(start + 1, start + 1);
-    }
-
-    function shuffle(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function startSession(onlyWrong = false) {
-      const practiceArea = document.getElementById('practiceArea');
-      const summaryArea = document.getElementById('summaryArea');
-      const noWordsArea = document.getElementById('noWordsPractice');
-      const emptyMsg = document.getElementById('emptyPracticeMsg');
-
-      let eligibleWords = words;
-      if (currentMode === 'plural') {
-        eligibleWords = words.filter(w => {
-          const parsed = parseGermanForms(w.de);
-          return parsed.singular && parsed.plural;
-        });
-      }
-
-      if (eligibleWords.length === 0) {
-        practiceArea.style.display = 'none';
-        summaryArea.style.display = 'none';
-        noWordsArea.style.display = 'block';
-        emptyMsg.textContent = currentMode === 'plural'
-          ? 'ბიბლიოთეკაში არ მოიძებნა სიტყვები, რომლებსაც მრავლობითი ფორმა უწერია (მაგ: das Buch, die Bücher).'
-          : 'ბიბლიოთეკაში ჯერ სიტყვები არ გაქვს დამატებული.';
-        return;
-      }
-
-      noWordsArea.style.display = 'none';
-      summaryArea.style.display = 'none';
-      practiceArea.style.display = 'block';
-
-      const sourceList = (onlyWrong && wrongWords.length > 0) ? wrongWords : eligibleWords;
-      sessionQueue = shuffle(sourceList);
-      wrongWords = [];
-      currentIndex = 0;
-      correctCount = 0;
-      wrongCount = 0;
-      loadCurrentWord();
-    }
-
-    function loadCurrentWord() {
-      answeredCurrent = false;
-      lastUserAnswer = '';
-      const current = sessionQueue[currentIndex];
-      const parsed = parseGermanForms(current.de);
-
-      document.getElementById('progressText').textContent = `სიტყვა: ${currentIndex + 1} / ${sessionQueue.length}`;
-      document.getElementById('scoreText').textContent = `სწორი: ${correctCount} | შეცდომა: ${wrongCount}`;
-
-      const promptLabel = document.getElementById('promptLabel');
-      const promptWord = document.getElementById('promptWord');
-      const hintText = document.getElementById('hintText');
-      const input = document.getElementById('answerInput');
-
-      if (currentMode === 'singular') {
-        promptLabel.textContent = 'დაწერე გერმანულად (მხოლობითი):';
-        promptWord.textContent = current.ka;
-        hintText.textContent = 'დაწერე არტიკლით (მაგ: das Buch)';
-        input.placeholder = 'ჩაწერე მხოლობითი ფორმა...';
-      } else {
-        promptLabel.textContent = 'გადაიყვანე მრავლობითში:';
-        promptWord.textContent = parsed.singular;
-        hintText.textContent = `მნიშვნელობა: ${current.ka} — დაწერე მრავლობითი ფორმა (მაგ: die Bücher)`;
-        input.placeholder = 'ჩაწერე მრავლობითი ფორმა (die ...)';
-      }
-
-      input.value = '';
-      input.disabled = false;
-      input.focus();
-
-      const feedback = document.getElementById('feedbackBox');
-      feedback.className = 'feedback';
-      feedback.innerHTML = '';
-
-      const aiBox = document.getElementById('aiExplainBox');
-      aiBox.style.display = 'none';
-      aiBox.textContent = '';
-
-      document.getElementById('aiExplainBtn').style.display = 'none';
-      document.getElementById('checkBtn').style.display = 'block';
-      document.getElementById('nextRow').style.display = 'none';
-    }
-
-    function checkAnswer() {
-      if (answeredCurrent) return;
-      const input = document.getElementById('answerInput');
-      const userAnswer = normalizeSpaces(input.value);
-      if (!userAnswer) return;
-
-      answeredCurrent = true;
-      lastUserAnswer = userAnswer;
-      input.disabled = true;
-
-      const current = sessionQueue[currentIndex];
-      const parsed = parseGermanForms(current.de);
-      const expected = currentMode === 'singular' ? parsed.singular : parsed.plural;
-      const feedback = document.getElementById('feedbackBox');
-      const aiExplainBtn = document.getElementById('aiExplainBtn');
-
-      if (userAnswer === expected) {
-        correctCount++;
-        feedback.className = 'feedback correct';
-        feedback.innerHTML = `✅ <strong>სწორია!</strong> ${expected} <br><small>სრული ფორმა: ${current.de} (${current.ka})</small>`;
-        aiExplainBtn.style.display = 'none';
-      } else {
-        wrongCount++;
-        wrongWords.push(current);
-        feedback.className = 'feedback wrong';
-        let caseHint = '';
-        if (userAnswer.toLowerCase() === expected.toLowerCase()) {
-          caseHint = '<br><small>💡 ყურადღება მიაქციე დიდ და პატარა ასოებს (არსებითი სახელი იწერება დიდი ასოთი).</small>';
         }
-        feedback.innerHTML = `❌ <strong>შეცდომაა.</strong><br>შენ დაწერე: <strong>${userAnswer}</strong><br>სწორია: <strong>${expected}</strong>${caseHint}<br><small>სრული ფორმა: ${current.de} (${current.ka})</small>`;
-        aiExplainBtn.style.display = 'inline-block';
-      }
+      };
 
-      document.getElementById('scoreText').textContent = `სწორი: ${correctCount} | შეცდომა: ${wrongCount}`;
-      document.getElementById('checkBtn').style.display = 'none';
-      document.getElementById('nextRow').style.display = 'flex';
-    }
-
-    function nextWord() {
-      currentIndex++;
-      if (currentIndex >= sessionQueue.length) {
-        showSummary();
-      } else {
-        loadCurrentWord();
-      }
-    }
-
-    function showSummary() {
-      document.getElementById('practiceArea').style.display = 'none';
-      const summaryArea = document.getElementById('summaryArea');
-      summaryArea.style.display = 'block';
-
-      document.getElementById('summaryStats').textContent = `შენ გამოიცანი ${correctCount} სიტყვა ${sessionQueue.length}-დან.`;
-      const retryBtn = document.getElementById('retryWrongBtn');
-      retryBtn.style.display = wrongWords.length > 0 ? 'inline-block' : 'none';
-    }
-
-    function addSingleWord() {
-      const kaInput = document.getElementById('kaInput');
-      const deInput = document.getElementById('deInput');
-      const ka = normalizeSpaces(kaInput.value);
-      const de = normalizeSpaces(deInput.value);
-
-      if (!ka || !de) {
-        showToast('libraryStatus', 'შეავსე ორივე ველი (ქართულიც და გერმანულიც).');
-        return;
-      }
-
-      if (isDuplicateWord(ka, de, words)) {
-        showToast('libraryStatus', `⚠️ სიტყვა "${ka} / ${parseGermanForms(de).singular}" უკვე გაქვს ბიბლიოთეკაში!`);
-        return;
-      }
-
-      words.unshift({ id: Date.now(), ka, de });
-      kaInput.value = '';
-      deInput.value = '';
-      saveWords();
-      showToast('libraryStatus', '✅ სიტყვა დაემატა ბიბლიოთეკაში.');
-    }
-
-    function addBulkWords() {
-      const bulkInput = document.getElementById('bulkInput');
-      const lines = bulkInput.value.split('\n');
-      const candidates = [];
-
-      lines.forEach(line => {
-        const clean = line.trim();
-        if (!clean) return;
-        const separator = clean.includes(' - ') ? ' - ' : (clean.includes('-') ? '-' : null);
-        if (!separator) return;
-
-        const parts = clean.split(separator);
-        const ka = parts[0].trim();
-        const de = parts.slice(1).join(separator).trim();
-        if (ka && de) {
-          candidates.push({ ka, de });
-        }
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
 
-      if (candidates.length === 0) {
-        showToast('libraryStatus', 'სიტყვები ვერ დაემატა. ფორმატი: ქართული - გერმანული');
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
+      }
+
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("ცარიელი პასუხი მოდელისგან.");
+      return JSON.parse(text);
+    }
+
+    function applyResultToForm(result, allowOverwritePlural) {
+      if (result.de_singular) els.deSg.value = result.de_singular;
+      if (result.gender && ["der", "die", "das"].includes(result.gender)) {
+        els.gender.value = result.gender;
+      }
+      if (allowOverwritePlural || !userEditedPlural) {
+        els.dePl.value = result.de_plural ?? "—";
+        userEditedPlural = false;
+      }
+      if (result.plural_rule) els.rule.value = result.plural_rule;
+      if (result.note) els.note.value = result.note;
+    }
+
+    async function generatePlural(force = false) {
+      const ka = els.ka.value.trim();
+      const deSingular = els.deSg.value.trim();
+      if (!ka || !deSingular) return;
+
+      const cacheKey = normalizeKey(ka, deSingular);
+
+      if (!force && pluralCache[cacheKey]) {
+        applyResultToForm(pluralCache[cacheKey], false);
+        setStatus("ჩაიტვირთა ლოკალური ქეშიდან.", "ok");
+        lastAutoKey = cacheKey;
         return;
       }
 
-      const { addedCount, skippedCount } = addWordsSafely(candidates);
-      bulkInput.value = '';
-      showToast(
-        'libraryStatus',
-        `✅ დაემატა ${addedCount} ახალი სიტყვა.` + (skippedCount > 0 ? ` (${skippedCount} უკვე არსებული დუბლიკატი გამოიტოვა)` : '')
-      );
-    }
+      if (!force && cacheKey === lastAutoKey) return;
 
-    function deleteWord(id) {
-      words = words.filter(w => w.id !== id);
-      saveWords();
-    }
+      els.generateBtn.disabled = true;
+      setStatus("მრავლობითი ფორმა გენერირდება...", "warn");
 
-    function clearAllWords() {
-      if (confirm('ნამდვილად გინდა ბიბლიოთეკიდან ყველა სიტყვის წაშლა?')) {
-        words = [];
-        saveWords();
+      try {
+        const result = await callGeminiPlural(ka, deSingular);
+        pluralCache[cacheKey] = result;
+        saveJson(STORAGE_KEYS.cache, pluralCache);
+        lastAutoKey = cacheKey;
+        applyResultToForm(result, force);
+        setStatus("მრავლობითი წარმატებით შეივსო.", "ok");
+      } catch (err) {
+        setStatus(err.message || "გენერაციის შეცდომა.", "err");
+      } finally {
+        els.generateBtn.disabled = false;
       }
     }
 
-    function renderWordList() {
-      const listEl = document.getElementById('wordList');
-      if (words.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">სია ცარიელია</div>';
-        return;
-      }
-
-      listEl.innerHTML = words.map(w => `
-        <div class="word-item">
-          <div>
-            <div class="word-ka">${w.ka}</div>
-            <div class="word-de">${w.de}</div>
-          </div>
-          <button type="button" class="btn btn-danger" onclick="deleteWord(${w.id})">წაშლა</button>
-        </div>
-      `).join('');
+    function scheduleAutoGenerate() {
+      if (!settings.autoGenerate) return;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => generatePlural(false), 750);
     }
 
-    document.getElementById('answerInput').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (!answeredCurrent) {
-          checkAnswer();
-        } else {
-          nextWord();
+    els.ka.addEventListener("input", scheduleAutoGenerate);
+    els.deSg.addEventListener("input", scheduleAutoGenerate);
+
+    els.generateBtn.addEventListener("click", () => {
+      userEditedPlural = false;
+      generatePlural(true);
+    });
+
+    els.form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ka = els.ka.value.trim();
+      let deSingular = els.deSg.value.trim();
+      let dePlural = els.dePl.value.trim();
+
+      if (!ka || !deSingular) return;
+
+      if (!dePlural || dePlural === "—") {
+        try {
+          await generatePlural(true);
+          dePlural = els.dePl.value.trim() || "—";
+        } catch {
+          // თუ API არ არის, მაინც შევინახოთ ცარიელი მრავლობითით
         }
+      }
+
+      const selectedGender = els.gender.value;
+      if (selectedGender && !/^(der|die|das)\s+/i.test(deSingular)) {
+        deSingular = `${selectedGender} ${deSingular}`;
+      }
+
+      const item = {
+        id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        ka,
+        de_singular: deSingular,
+        gender: selectedGender || extractGender(deSingular),
+        de_plural: dePlural || "—",
+        plural_rule: els.rule.value.trim(),
+        note: els.note.value.trim(),
+        reviewed: false,
+        created_at: new Date().toISOString()
+      };
+
+      library.unshift(item);
+      saveJson(STORAGE_KEYS.library, library);
+      renderLibrary();
+      resetForm();
+      setStatus("სიტყვა დაემატა ბიბლიოთეკაში.", "ok");
+    });
+
+    function extractGender(deSg) {
+      const match = deSg.trim().toLowerCase().match(/^(der|die|das)\b/);
+      return match ? match[1] : "";
+    }
+
+    function resetForm() {
+      els.form.reset();
+      userEditedPlural = false;
+      lastAutoKey = "";
+    }
+
+    els.clearFormBtn.addEventListener("click", () => {
+      resetForm();
+      setStatus("");
+    });
+
+    function renderLibrary() {
+      const q = els.search.value.trim().toLowerCase();
+      const mode = els.filter.value;
+
+      const filtered = library.filter((item) => {
+        if (mode === "reviewed" && !item.reviewed) return false;
+        if (mode === "unreviewed" && item.reviewed) return false;
+        if (!q) return true;
+        return (
+          item.ka.toLowerCase().includes(q) ||
+          item.de_singular.toLowerCase().includes(q) ||
+          (item.de_plural || "").toLowerCase().includes(q)
+        );
+      });
+
+      els.countBadge.textContent = `${library.length} სიტყვა`;
+
+      if (filtered.length === 0) {
+        els.wordList.innerHTML = `<div class="small-note">სიტყვები არ მოიძებნა.</div>`;
+        return;
+      }
+
+      els.wordList.innerHTML = filtered.map((item) => `
+        <div class="word-item" data-id="${escapeHtml(item.id)}">
+          <div class="word-top">
+            <div>
+              <div class="word-de">${escapeHtml(item.de_singular)}</div>
+              <div class="word-pl">მრ. რ.: ${escapeHtml(item.de_plural || "—")}</div>
+              <div class="word-ka">${escapeHtml(item.ka)}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-ghost" type="button" data-action="toggle-review">
+                ${item.reviewed ? "✓ გადამოწმებული" : "გადამოწმება"}
+              </button>
+              <button class="btn-danger" type="button" data-action="delete">წაშლა</button>
+            </div>
+          </div>
+          ${item.note ? `<div class="word-note">${escapeHtml(item.note)}</div>` : ""}
+          <div class="badges">
+            ${item.gender ? `<span class="badge">${escapeHtml(item.gender)}</span>` : ""}
+            ${item.plural_rule ? `<span class="badge">${escapeHtml(item.plural_rule)}</span>` : ""}
+            <span class="badge ${item.reviewed ? "ok" : "warn"}">
+              ${item.reviewed ? "reviewed" : "needs review"}
+            </span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    els.wordList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const card = e.target.closest(".word-item");
+      const id = card?.dataset.id;
+      const action = btn.dataset.action;
+
+      if (action === "delete") {
+        library = library.filter((w) => w.id !== id);
+        saveJson(STORAGE_KEYS.library, library);
+        renderLibrary();
+      } else if (action === "toggle-review") {
+        library = library.map((w) => w.id === id ? { ...w, reviewed: !w.reviewed } : w);
+        saveJson(STORAGE_KEYS.library, library);
+        renderLibrary();
       }
     });
 
-    // Init
-    updateAiKeyUI();
-    saveWords();
-    startSession(false);
+    els.search.addEventListener("input", renderLibrary);
+    els.filter.addEventListener("change", renderLibrary);
+
+    els.exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(library, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "german-vocabulary.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    els.importInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) throw new Error("ფაილი უნდა შეიცავდეს მასივს.");
+        library = [...parsed, ...library];
+        saveJson(STORAGE_KEYS.library, library);
+        renderLibrary();
+        setStatus(`იმპორტირდა ${parsed.length} ჩანაწერი.`, "ok");
+      } catch (err) {
+        setStatus(`იმპორტის შეცდომა: ${err.message}`, "err");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    hydrateSettingsUI();
+    renderLibrary();
   </script>
 </body>
 </html>
