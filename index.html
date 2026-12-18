@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>გერმანული ლექსიკონი — მრავლობითის ავტო-გენერაცია</title>
+  <title>გერმანული ლექსიკონი და სავარჯიშოები</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -28,32 +28,47 @@
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 24px 16px 64px;
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.6rem;
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 0.95rem; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
     }
 
-    .subtitle {
+    .tab-btn {
+      background: var(--panel);
       color: var(--muted);
-      margin: 0 0 20px;
-      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: 1fr 1.3fr;
       gap: 18px;
       align-items: start;
     }
-
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel);
@@ -71,16 +86,8 @@
       gap: 8px;
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
 
     input, select, textarea {
       width: 100%;
@@ -92,40 +99,20 @@
       font-size: 0.95rem;
       outline: none;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea {
-      min-height: 72px;
-      resize: vertical;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 130px 1fr;
-      gap: 10px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .row-2 { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
     button {
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.92rem;
+      padding: 9px 13px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.05s;
     }
-
-    button:active { transform: scale(0.99); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primary { background: var(--accent-2); color: #052e16; }
@@ -133,66 +120,22 @@
     .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
 
-    .status {
-      font-size: 0.85rem;
-      color: var(--muted);
-      min-height: 20px;
-      margin-top: 8px;
-    }
-
+    .status { font-size: 0.85rem; color: var(--muted); min-height: 20px; margin-top: 8px; word-break: break-word; }
     .status.ok { color: #86efac; }
     .status.err { color: #fca5a5; }
     .status.warn { color: #fde68a; }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .toolbar input { flex: 1; min-width: 180px; }
     .toolbar select { width: auto; }
 
-    .word-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 640px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .word-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .word-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .word-de {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .word-pl {
-      color: var(--accent);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .word-ka {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 2px;
-    }
+    .word-list { display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; padding-right: 4px; }
+    .word-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .word-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .word-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .word-de { font-size: 1.05rem; font-weight: 700; }
+    .word-pl { color: var(--accent); font-weight: 600; margin-top: 2px; }
+    .word-ka { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
 
     .word-note {
       font-size: 0.83rem;
@@ -203,53 +146,58 @@
       border-radius: 8px;
     }
 
-    .badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .badge {
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      color: #e2e8f0;
-    }
-
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .badge { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); color: #e2e8f0; }
     .badge.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
 
-    details.settings {
-      margin-bottom: 18px;
+    details.settings { margin-bottom: 16px; }
+    details.settings summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+    .small-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    .quiz-prompt {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
 
-    details.settings summary {
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
       cursor: pointer;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 10px;
+      font-size: 0.9rem;
     }
 
-    .small-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .chip.used { opacity: 0.35; pointer-events: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>გერმანული ლექსიკონი</h1>
-    <p class="subtitle">ჩაწერე ქართული და გერმანული მხოლობითი — მრავლობითი (გერმანული და ქართული) ავტომატურად შეივსება და შეინახება ბიბლიოთეკაში.</p>
+    <h1>გერმანული ლექსიკონი და სავარჯიშოები</h1>
+    <p class="subtitle">ბიბლიოთეკა (მრავლობითის ავტო-შევსება + ხელით ჩასწორება) და ინტერაქტიული სავარჯიშოები.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="library-panel" type="button">ბიბლიოთეკა</button>
+      <button class="tab-btn" data-tab="practice-panel" type="button">სავარჯიშოები</button>
+    </div>
 
     <details class="card settings">
       <summary>API პარამეტრები (Proxy URL ან Gemini API Key)</summary>
       <div class="field">
-        <label for="proxy-url-input">Proxy / Worker Endpoint (სურვილისამებრ — პირდაპირ API-სთვის დატოვე ცარიელი)</label>
+        <label for="proxy-url-input">Proxy / Worker Endpoint</label>
         <input id="proxy-url-input" type="url" placeholder="მაგ: https://your-worker.workers.dev/german-plural" />
-        <div class="small-note">თუ Proxy URL ცარიელია, გამოიყენება Interactions API (<code>/v1beta/interactions</code>) და ქვემოთ ჩაწერილი API Key.</div>
       </div>
       <div class="field">
         <label for="api-key-input">Gemini API Key</label>
@@ -261,143 +209,166 @@
       </div>
       <div class="btn-row">
         <button id="save-settings-btn" class="btn-secondary" type="button">პარამეტრების შენახვა</button>
+        <button id="clear-cache-btn" class="btn-ghost" type="button">ქეშის გასუფთავება</button>
       </div>
     </details>
 
-    <div class="grid">
-      <section class="card">
-        <h2>ახალი სიტყვის დამატება</h2>
+    <!-- TAB 1: LIBRARY -->
+    <div id="library-panel" class="tab-panel active">
+      <div class="grid">
+        <section class="card">
+          <h2 id="form-title">ახალი სიტყვის დამატება</h2>
 
-        <form id="word-form">
-          <div class="field">
-            <label for="ka-input">ქართული მნიშვნელობა (მხოლობითი)</label>
-            <input id="ka-input" type="text" placeholder="მაგ: ვაშლი, ბინა" required />
-          </div>
-
-          <div class="field">
-            <label for="ka-pl-input">ქართული მრავლობითი (ავტომატური ან ხელით)</label>
-            <input id="ka-pl-input" type="text" placeholder="მაგ: ვაშლები, ბინები" />
-          </div>
-
-          <div class="field">
-            <label for="de-sg-input">გერმანული მხოლობითი (არტიკლით ან უარტიკლოდ)</label>
-            <input id="de-sg-input" type="text" placeholder="მაგ: Apfel ან der Apfel" required />
-          </div>
-
-          <div class="btn-row">
-            <button id="generate-btn" class="btn-secondary" type="button">მრავლობითის გენერაცია</button>
-            <button id="auto-toggle-btn" class="btn-ghost" type="button">ავტო-გენერაცია: ჩართული</button>
-          </div>
-          <div id="status-box" class="status"></div>
-
-          <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
-
-          <div class="row-2">
+          <form id="word-form">
             <div class="field">
-              <label for="gender-input">არტიკლი</label>
-              <select id="gender-input">
-                <option value="">ავტო</option>
-                <option value="der">der</option>
-                <option value="die">die</option>
-                <option value="das">das</option>
-              </select>
+              <label for="ka-input">ქართული მნიშვნელობა (მხოლობითი)</label>
+              <input id="ka-input" type="text" placeholder="მაგ: ვაშლი, ბინა" required />
             </div>
+
             <div class="field">
-              <label for="de-pl-input">გერმანული მრავლობითი (არტიკლით + სიტყვით)</label>
-              <input id="de-pl-input" type="text" placeholder="მაგ: die Äpfel" />
+              <label for="ka-pl-input">ქართული მრავლობითი (შენი ჩასწორება პრიორიტეტულია)</label>
+              <input id="ka-pl-input" type="text" placeholder="მაგ: ვაშლები, ბინები" />
             </div>
+
+            <div class="field">
+              <label for="de-sg-input">გერმანული მხოლობითი</label>
+              <input id="de-sg-input" type="text" placeholder="მაგ: Apfel ან der Apfel" required />
+            </div>
+
+            <div class="btn-row">
+              <button id="generate-btn" class="btn-secondary" type="button">ხელახლა გენერაცია</button>
+              <button id="auto-toggle-btn" class="btn-ghost" type="button">ავტო-გენერაცია: გამორთული</button>
+            </div>
+            <div id="status-box" class="status"></div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+            <div class="row-2">
+              <div class="field">
+                <label for="gender-input">არტიკლი</label>
+                <select id="gender-input">
+                  <option value="">ავტო</option>
+                  <option value="der">der</option>
+                  <option value="die">die</option>
+                  <option value="das">das</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="de-pl-input">გერმანული მრავლობითი (არტიკლით + სიტყვით)</label>
+                <input id="de-pl-input" type="text" placeholder="მაგ: die Äpfel" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rule-input">წესი / ტიპი</label>
+              <input id="rule-input" type="text" placeholder="მაგ: Umlaut (a -> ä), -en, -e" />
+            </div>
+
+            <div class="field">
+              <label for="note-input">შენიშვნა / ვარიანტები</label>
+              <textarea id="note-input" placeholder="აქ გამოჩნდება გამონაკლისები ან ვარიანტები..."></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" id="submit-btn" class="btn-primary">ბიბლიოთეკაში შენახვა</button>
+              <button type="button" id="clear-form-btn" class="btn-ghost">გასუფთავება</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>ბიბლიოთეკა</span>
+            <span id="count-badge" class="badge">0 სიტყვა</span>
+          </h2>
+
+          <div class="toolbar">
+            <input id="search-input" type="search" placeholder="ძიება (ქართულად / გერმანულად)..." />
+            <select id="filter-select">
+              <option value="all">ყველა</option>
+              <option value="reviewed">გადამოწმებული</option>
+              <option value="unreviewed">გადასამოწმებელი</option>
+            </select>
           </div>
 
-          <div class="field">
-            <label for="rule-input">წესი / ტიპი</label>
-            <input id="rule-input" type="text" placeholder="მაგ: Umlaut (a -> ä), -en, -e, უმრავლობითო" />
+          <div class="btn-row" style="margin-bottom: 12px;">
+            <button id="export-btn" class="btn-ghost" type="button">JSON ექსპორტი</button>
+            <label class="btn-ghost" style="margin: 0; cursor: pointer;">
+              JSON იმპორტი
+              <input id="import-input" type="file" accept="application/json" style="display: none;" />
+            </label>
           </div>
 
-          <div class="field">
-            <label for="note-input">შენიშვნა / ალტერნატიული ფორმები</label>
-            <textarea id="note-input" placeholder="აქ გამოჩნდება გამონაკლისები ან ვარიანტები..."></textarea>
-          </div>
+          <div id="word-list" class="word-list"></div>
+        </section>
+      </div>
+    </div>
 
-          <div class="btn-row">
-            <button type="submit" class="btn-primary">ბიბლიოთეკაში შენახვა</button>
-            <button type="button" id="clear-form-btn" class="btn-ghost">გასუფთავება</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="card">
+    <!-- TAB 2: EXERCISES -->
+    <div id="practice-panel" class="tab-panel">
+      <div class="card">
         <h2>
-          <span>ბიბლიოთეკა</span>
-          <span id="count-badge" class="badge">0 სიტყვა</span>
+          <span>სავარჯიშოები</span>
+          <span id="score-badge" class="badge ok">ქულა: 0 / 0</span>
         </h2>
 
         <div class="toolbar">
-          <input id="search-input" type="search" placeholder="ძიება (ქართულად / გერმანულად)..." />
-          <select id="filter-select">
-            <option value="all">ყველა</option>
-            <option value="reviewed">გადამოწმებული</option>
-            <option value="unreviewed">გადასამოწმებელი</option>
+          <select id="exercise-mode">
+            <option value="plural">1. მრავლობითის ტესტი (die ...)</option>
+            <option value="article">2. არტიკლის ტესტი (der / die / das)</option>
+            <option value="sentence">3. კითხვის აწყობა (Wortstellung)</option>
           </select>
+          <button id="next-question-btn" class="btn-ghost" type="button">ახალი კითხვა</button>
         </div>
 
-        <div class="btn-row" style="margin-bottom: 12px;">
-          <button id="export-btn" class="btn-ghost" type="button">JSON ექსპორტი</button>
-          <label class="btn-ghost" style="margin: 0; cursor: pointer;">
-            JSON იმპორტი
-            <input id="import-input" type="file" accept="application/json" style="display: none;" />
-          </label>
+        <div id="quiz-prompt" class="quiz-prompt"></div>
+
+        <div id="quiz-input-area"></div>
+
+        <div class="btn-row">
+          <button id="check-answer-btn" class="btn-primary" type="button">შემოწმება</button>
+          <button id="reset-chips-btn" class="btn-ghost" type="button" style="display:none;">სიტყვების გასუფთავება</button>
         </div>
 
-        <div id="word-list" class="word-list"></div>
-      </section>
+        <div id="quiz-feedback" class="status"></div>
+      </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEYS = {
       library: "de_vocab_library_v1",
-      cache: "de_plural_cache_v1",
-      settings: "de_vocab_settings_v2"
+      cache: "de_plural_cache_v3",
+      settings: "de_vocab_settings_v3"
     };
+
+    const STARTER_WORDS = [
+      { id: "s1", ka: "ვაშლი", ka_plural: "ვაშლები", de_singular: "der Apfel", gender: "der", de_plural: "die Äpfel", plural_rule: "Umlaut", reviewed: true },
+      { id: "s2", ka: "ბინა", ka_plural: "ბინები", de_singular: "die Wohnung", gender: "die", de_plural: "die Wohnungen", plural_rule: "-en", reviewed: true },
+      { id: "s3", ka: "წიგნი", ka_plural: "წიგნები", de_singular: "das Buch", gender: "das", de_plural: "die Bücher", plural_rule: "Umlaut + -er", reviewed: true },
+      { id: "s4", ka: "მაგიდა", ka_plural: "მაგიდები", de_singular: "der Tisch", gender: "der", de_plural: "die Tische", plural_rule: "-e", reviewed: true }
+    ];
+
+    const QUESTION_TEMPLATES = [
+      { tokens: ["Woher", "kommst", "du?"], ka: "საიდან ხარ?" },
+      { tokens: ["Wo", "wohnen", "Sie?"], ka: "სად ცხოვრობთ?" },
+      { tokens: ["Wie", "heißen", "Sie?"], ka: "რა გქვიათ?" },
+      { tokens: ["Isst", "du", "gern", "Äpfel?"], ka: "გიყვარს ვაშლები?" }
+    ];
 
     const IRREGULAR_PLURALS = {
       apfel: { gender: "der", plural: "die Äpfel", rule: "Umlaut (a -> ä)" },
       wohnung: { gender: "die", plural: "die Wohnungen", rule: "-en" },
       buch: { gender: "das", plural: "die Bücher", rule: "Umlaut + -er" },
-      haus: { gender: "das", plural: "die Häuser", rule: "Umlaut + -er" },
-      kind: { gender: "das", plural: "die Kinder", rule: "-er" },
-      mann: { gender: "der", plural: "die Männer", rule: "Umlaut + -er" },
-      frau: { gender: "die", plural: "die Frauen", rule: "-(e)n" },
-      tisch: { gender: "der", plural: "die Tische", rule: "-e" },
-      stuhl: { gender: "der", plural: "die Stühle", rule: "Umlaut + -e" },
-      stadt: { gender: "die", plural: "die Städte", rule: "Umlaut + -e" },
-      land: { gender: "das", plural: "die Länder", rule: "Umlaut + -er" },
-      wort: { gender: "das", plural: "die Wörter", rule: "Umlaut + -er (ვარიანტი: die Worte)" },
-      auto: { gender: "das", plural: "die Autos", rule: "-s" },
-      foto: { gender: "das", plural: "die Fotos", rule: "-s" },
-      freund: { gender: "der", plural: "die Freunde", rule: "-e" },
-      freundin: { gender: "die", plural: "die Freundinnen", rule: "-nen" },
-      student: { gender: "der", plural: "die Studenten", rule: "-en (n-Deklination)" },
-      milch: { gender: "die", plural: null, rule: "უმრავლობითო (kein Plural)" },
-      wasser: { gender: "das", plural: null, rule: "უმრავლობითო (kein Plural)" }
+      tisch: { gender: "der", plural: "die Tische", rule: "-e" }
     };
 
     const KA_IRREGULAR_PLURALS = {
-      "კაცი": "კაცები",
-      "ქალი": "ქალები",
-      "ბავშვი": "ბავშვები",
-      "ძაღლი": "ძაღლები",
-      "კატა": "კატები",
+      "ვაშლი": "ვაშლები",
+      "ბინა": "ბინები",
       "წიგნი": "წიგნები",
       "სახლი": "სახლები",
-      "ბინა": "ბინები",
-      "ვაშლი": "ვაშლები",
-      "ქალაქი": "ქალაქები",
-      "ქვეყანა": "ქვეყნები",
-      "სიტყვა": "სიტყვები",
-      "მანქანა": "მანქანები",
-      "წყალი": "წყლები",
-      "რძე": "რძეები"
+      "ქალაქი": "ქალაქები"
     };
 
     const els = {
@@ -405,7 +376,10 @@
       apiKey: document.getElementById("api-key-input"),
       model: document.getElementById("model-input"),
       saveSettings: document.getElementById("save-settings-btn"),
+      clearCache: document.getElementById("clear-cache-btn"),
 
+      formTitle: document.getElementById("form-title"),
+      submitBtn: document.getElementById("submit-btn"),
       form: document.getElementById("word-form"),
       ka: document.getElementById("ka-input"),
       kaPl: document.getElementById("ka-pl-input"),
@@ -424,7 +398,16 @@
       countBadge: document.getElementById("count-badge"),
       wordList: document.getElementById("word-list"),
       exportBtn: document.getElementById("export-btn"),
-      importInput: document.getElementById("import-input")
+      importInput: document.getElementById("import-input"),
+
+      exerciseMode: document.getElementById("exercise-mode"),
+      nextQuestionBtn: document.getElementById("next-question-btn"),
+      quizPrompt: document.getElementById("quiz-prompt"),
+      quizInputArea: document.getElementById("quiz-input-area"),
+      checkAnswerBtn: document.getElementById("check-answer-btn"),
+      resetChipsBtn: document.getElementById("reset-chips-btn"),
+      quizFeedback: document.getElementById("quiz-feedback"),
+      scoreBadge: document.getElementById("score-badge")
     };
 
     let library = loadJson(STORAGE_KEYS.library, []);
@@ -433,13 +416,17 @@
       proxyUrl: "",
       apiKey: "",
       model: "gemini-4-hydrogen",
-      autoGenerate: true
+      autoGenerate: false
     });
 
     let debounceTimer = null;
     let userEditedPlural = false;
     let userEditedKaPlural = false;
-    let lastAutoKey = "";
+    let editingId = null;
+
+    let score = { ok: 0, total: 0 };
+    let currentQuestion = null;
+    let selectedTokens = [];
 
     function loadJson(key, fallback) {
       try {
@@ -449,64 +436,30 @@
         return fallback;
       }
     }
-
-    function saveJson(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
-    }
-
-    function setStatus(msg, type = "") {
-      els.statusBox.textContent = msg;
-      els.statusBox.className = `status ${type}`;
-    }
-
-    function extractGender(deSg) {
-      const match = deSg.trim().toLowerCase().match(/^(der|die|das)\b/);
-      return match ? match[1] : "";
-    }
-
-    function normalizeGermanWord(deSg) {
-      return deSg.trim().replace(/^(der|die|das)\s+/i, "").trim();
-    }
-
-    function normalizeKey(ka, deSg) {
-      return `${ka.trim().toLowerCase()}::${normalizeGermanWord(deSg).toLowerCase()}`;
-    }
-
-    function capitalizeFirst(str) {
-      if (!str) return str;
-      return str.charAt(0).toUpperCase() + str.slice(1);
-    }
+    function saveJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+    function setStatus(msg, type = "") { els.statusBox.textContent = msg; els.statusBox.className = `status ${type}`; }
+    function extractGender(deSg) { const m = deSg.trim().toLowerCase().match(/^(der|die|das)\b/); return m ? m[1] : ""; }
+    function normalizeGermanWord(deSg) { return deSg.trim().replace(/^(der|die|das)\s+/i, "").trim(); }
+    function normalizeKey(ka, deSg) { return `${ka.trim().toLowerCase()}::${normalizeGermanWord(deSg).toLowerCase()}`; }
+    function capitalizeFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
     function kaPluralizeFallback(kaWord) {
-      const clean = (kaWord || "").trim();
-      if (!clean) return "";
-      if (KA_IRREGULAR_PLURALS[clean]) return KA_IRREGULAR_PLURALS[clean];
-      if (clean.endsWith("ები")) return clean;
-
-      // ხმოვანზე დაბოლოებული არსებითი სახელებისთვის (მაგ. ბინა -> ბინები)
-      if (/[აეიოუ]$/.test(clean)) {
-        return clean.slice(0, -1) + "ები";
-      }
-      return clean + "ები";
+      const c = (kaWord || "").trim();
+      if (!c) return "";
+      if (KA_IRREGULAR_PLURALS[c]) return KA_IRREGULAR_PLURALS[c];
+      if (c.endsWith("ები")) return c;
+      if (/[აეიოუ]$/.test(c)) return c.slice(0, -1) + "ები";
+      return c + "ები";
     }
 
     function formatPluralWithArticle(pluralValue, singularValue) {
       if (pluralValue === null) return "kein Plural";
       let raw = String(pluralValue || "").trim();
       if (!raw || raw === "—") return "";
-
       raw = raw.replace(/^(die\s+)+/i, "die ");
-      if (/^die\s+/i.test(raw)) {
-        const wordPart = raw.replace(/^die\s+/i, "").trim();
-        return `die ${capitalizeFirst(wordPart)}`;
-      }
-
-      const baseWord = normalizeGermanWord(singularValue || "");
-      if (raw.startsWith("-") && baseWord) {
-        const suffix = raw.slice(1);
-        return `die ${capitalizeFirst(baseWord + suffix)}`;
-      }
-
+      if (/^die\s+/i.test(raw)) return `die ${capitalizeFirst(raw.replace(/^die\s+/i, "").trim())}`;
+      const base = normalizeGermanWord(singularValue || "");
+      if (raw.startsWith("-") && base) return `die ${capitalizeFirst(base + raw.slice(1))}`;
       return `die ${capitalizeFirst(raw)}`;
     }
 
@@ -514,50 +467,38 @@
       const rawWord = normalizeGermanWord(deSingular);
       const lower = rawWord.toLowerCase();
       const gender = extractGender(deSingular) || els.gender.value || "";
-
       if (IRREGULAR_PLURALS[lower]) {
-        const entry = IRREGULAR_PLURALS[lower];
+        const e = IRREGULAR_PLURALS[lower];
         return {
-          gender: gender || entry.gender,
-          de_singular: `${gender || entry.gender} ${capitalizeFirst(rawWord)}`.trim(),
-          de_plural: entry.plural || "kein Plural",
+          gender: gender || e.gender,
+          de_singular: `${gender || e.gender} ${capitalizeFirst(rawWord)}`.trim(),
+          de_plural: e.plural,
           ka_plural: kaPluralizeFallback(kaWord),
-          plural_rule: entry.rule,
-          note: "შევსებულია ლოკალური ლექსიკონიდან (fallback)."
+          plural_rule: e.rule,
+          note: "ლოკალური fallback."
         };
       }
-
       if (!rawWord) return null;
-
-      let pluralWord = rawWord;
-      let rule = "ავტო-წესი";
-
-      if (/(ung|heit|keit|schaft|tion|tät|ik)$/i.test(rawWord)) {
-        pluralWord = `${rawWord}en`;
-        rule = "-en";
-      } else if (/in$/i.test(rawWord)) {
-        pluralWord = `${rawWord}nen`;
-        rule = "-nen";
-      } else if (/[aeiouäöü]$/i.test(rawWord)) {
-        pluralWord = `${rawWord}s`;
-        rule = "-s";
-      } else if (/(el|er|en)$/i.test(rawWord)) {
-        pluralWord = rawWord;
-        rule = "უცვლელი (0)";
-      } else {
-        pluralWord = `${rawWord}e`;
-        rule = "-e";
-      }
-
       return {
         gender,
         de_singular: gender ? `${gender} ${capitalizeFirst(rawWord)}` : capitalizeFirst(rawWord),
-        de_plural: `die ${capitalizeFirst(pluralWord)}`,
+        de_plural: `die ${capitalizeFirst(rawWord)}e`,
         ka_plural: kaPluralizeFallback(kaWord),
-        plural_rule: rule,
-        note: "სავარაუდო ავტო-ფორმა; სასურველია გადამოწმება."
+        plural_rule: "fallback",
+        note: "ლოკალური fallback — გადაამოწმე."
       };
     }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "practice-panel" && !currentQuestion) buildQuestion();
+      });
+    });
 
     function hydrateSettingsUI() {
       els.proxyUrl.value = settings.proxyUrl || "";
@@ -567,14 +508,15 @@
     }
 
     els.saveSettings.addEventListener("click", () => {
-      settings = {
-        ...settings,
-        proxyUrl: els.proxyUrl.value.trim(),
-        apiKey: els.apiKey.value.trim(),
-        model: els.model.value.trim() || "gemini-4-hydrogen"
-      };
+      settings = { ...settings, proxyUrl: els.proxyUrl.value.trim(), apiKey: els.apiKey.value.trim(), model: els.model.value.trim() || "gemini-4-hydrogen" };
       saveJson(STORAGE_KEYS.settings, settings);
       setStatus("პარამეტრები შენახულია.", "ok");
+    });
+
+    els.clearCache.addEventListener("click", () => {
+      pluralCache = {};
+      saveJson(STORAGE_KEYS.cache, pluralCache);
+      setStatus("ქეში გასუფთავდა.", "ok");
     });
 
     els.autoToggleBtn.addEventListener("click", () => {
@@ -583,273 +525,141 @@
       hydrateSettingsUI();
     });
 
-    els.dePl.addEventListener("input", () => {
-      userEditedPlural = true;
-    });
-
-    els.kaPl.addEventListener("input", () => {
-      userEditedKaPlural = true;
-    });
+    els.dePl.addEventListener("input", () => { userEditedPlural = true; });
+    els.kaPl.addEventListener("input", () => { userEditedKaPlural = true; });
 
     async function callGeminiPlural(ka, deSingular) {
-      const promptPayload = { ka, deSingular };
-
       if (settings.proxyUrl) {
-        const res = await fetch(settings.proxyUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(promptPayload)
-        });
+        const res = await fetch(settings.proxyUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ka, deSingular }) });
         if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
         return await res.json();
       }
-
-      if (!settings.apiKey) {
-        throw new Error("API Key არ არის მითითებული.");
-      }
-
-      const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
-      const model = settings.model || "gemini-4-hydrogen";
-
+      if (!settings.apiKey) throw new Error("API Key არ არის მითითებული.");
       const prompt =
-        `You are a German-Georgian lexicography assistant. Given a Georgian singular noun and a German singular noun, return ONLY valid JSON (no markdown, no backticks) with this exact structure:\n` +
-        `{"gender":"der|die|das|null","de_singular":"der Tisch","de_plural":"die Tische","ka_plural":"მაგიდები","plural_rule":"short rule","note":"short Georgian note or null"}\n` +
-        `Rules: Always include article "die " in de_plural (e.g. "die Äpfel"). Provide natural Georgian plural in ka_plural (e.g. "ბინები", "ვაშლები"). Infer gender if omitted.\n\n` +
+        `Return ONLY valid JSON: {"gender":"der|die|das|null","de_singular":"der Tisch","de_plural":"die Tische","ka_plural":"მაგიდები","plural_rule":"rule","note":null}\n` +
         `ქართული: ${ka}\nგერმანული მხოლობითი: ${deSingular}`;
-
-      const res = await fetch(endpoint, {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": settings.apiKey
-        },
-        body: JSON.stringify({
-          model,
-          input: prompt
-        })
+        headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
+        body: JSON.stringify({ model: settings.model || "gemini-4-hydrogen", input: prompt })
       });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 180)}`);
-      }
-
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
       const data = await res.json();
-
-      let text = "";
-      if (typeof data.output === "string") {
-        text = data.output;
-      } else if (Array.isArray(data.outputs)) {
-        text = data.outputs.map((o) => o.text || o.content || "").join("");
-      } else if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
-        text = data.candidates[0].content.parts[0].text;
-      } else {
-        text = JSON.stringify(data);
-      }
-
-      const cleaned = text.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
-      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error("JSON პასუხი ვერ მოიძებნა: " + cleaned.slice(0, 120));
-
-      return JSON.parse(jsonMatch[0]);
+      const text = typeof data.output === "string" ? data.output : JSON.stringify(data);
+      const match = text.replace(/```json\s*/gi, "").replace(/```/g, "").match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("JSON ვერ მოიძებნა.");
+      return JSON.parse(match[0]);
     }
 
-    function applyResultToForm(result, allowOverwritePlural) {
-      const currentSingular = els.deSg.value.trim();
-      const resolvedGender = (result.gender && ["der", "die", "das"].includes(result.gender))
-        ? result.gender
-        : extractGender(result.de_singular || currentSingular);
+    function applyResultToForm(result, forceOverwrite) {
+      const g = (result.gender && ["der", "die", "das"].includes(result.gender)) ? result.gender : extractGender(result.de_singular || els.deSg.value);
+      if (g) els.gender.value = g;
+      const clean = normalizeGermanWord(result.de_singular || els.deSg.value);
+      if (clean) els.deSg.value = g ? `${g} ${capitalizeFirst(clean)}` : capitalizeFirst(clean);
 
-      if (resolvedGender) {
-        els.gender.value = resolvedGender;
-      }
+      const pl = formatPluralWithArticle(result.de_plural, els.deSg.value);
+      if (pl && (forceOverwrite || !userEditedPlural)) { els.dePl.value = pl; userEditedPlural = false; }
 
-      const cleanWord = normalizeGermanWord(result.de_singular || currentSingular);
-      if (cleanWord) {
-        els.deSg.value = resolvedGender
-          ? `${resolvedGender} ${capitalizeFirst(cleanWord)}`
-          : capitalizeFirst(cleanWord);
-      }
+      const kp = (result.ka_plural || kaPluralizeFallback(els.ka.value)).trim();
+      if (kp && (forceOverwrite || !userEditedKaPlural)) { els.kaPl.value = kp; userEditedKaPlural = false; }
 
-      const formattedPlural = formatPluralWithArticle(result.de_plural, els.deSg.value);
-      if (formattedPlural && (allowOverwritePlural || !userEditedPlural)) {
-        els.dePl.value = formattedPlural;
-        userEditedPlural = false;
-      }
-
-      const kaPl = (result.ka_plural || kaPluralizeFallback(els.ka.value)).trim();
-      if (kaPl && (allowOverwritePlural || !userEditedKaPlural)) {
-        els.kaPl.value = kaPl;
-        userEditedKaPlural = false;
-      }
-
-      if (result.plural_rule && (!els.rule.value.trim() || allowOverwritePlural)) {
-        els.rule.value = result.plural_rule;
-      }
-
-      if (result.note && (!els.note.value.trim() || allowOverwritePlural)) {
-        els.note.value = result.note;
-      }
+      if (result.plural_rule && (forceOverwrite || !els.rule.value.trim())) els.rule.value = result.plural_rule;
+      if (result.note && (forceOverwrite || !els.note.value.trim())) els.note.value = result.note;
     }
 
     async function generatePlural(force = false) {
       const ka = els.ka.value.trim();
       const deSingular = els.deSg.value.trim();
       if (!deSingular) return;
-
-      const cacheKey = normalizeKey(ka || "auto", deSingular);
-
-      if (!force && pluralCache[cacheKey]) {
-        applyResultToForm(pluralCache[cacheKey], false);
-        setStatus("ჩაიტვირთა ლოკალური ქეშიდან.", "ok");
-        lastAutoKey = cacheKey;
-        return;
-      }
-
-      if (!force && cacheKey === lastAutoKey) return;
-
+      const key = normalizeKey(ka || "auto", deSingular);
+      if (!force && pluralCache[key]) { applyResultToForm(pluralCache[key], false); setStatus("ქეშიდან.", "ok"); return; }
       els.generateBtn.disabled = true;
-      setStatus("მრავლობითი ფორმა გენერირდება...", "warn");
-
+      setStatus("გენერირდება...", "warn");
       try {
-        const result = await callGeminiPlural(ka || "", deSingular);
-        pluralCache[cacheKey] = result;
+        const res = await callGeminiPlural(ka || "", deSingular);
+        pluralCache[key] = res;
         saveJson(STORAGE_KEYS.cache, pluralCache);
-        lastAutoKey = cacheKey;
-        applyResultToForm(result, true);
-        setStatus("მრავლობითი (გერმანული და ქართული) შეივსო.", "ok");
-      } catch (err) {
-        const fallback = localFallbackPlural(deSingular, ka);
-        if (fallback) {
-          applyResultToForm(fallback, true);
-          setStatus(`${err.message} — გამოყენებულია ლოკალური ავტო-ფორმა.`, "warn");
-        } else {
-          setStatus(err.message || "გენერაციის შეცდომა.", "err");
-        }
-      } finally {
-        els.generateBtn.disabled = false;
-      }
+        applyResultToForm(res, true);
+        setStatus("შეივსო.", "ok");
+      } catch (e) {
+        const fb = localFallbackPlural(deSingular, ka);
+        if (fb) { applyResultToForm(fb, true); setStatus(`${e.message} — fallback.`, "warn"); }
+        else setStatus(e.message, "err");
+      } finally { els.generateBtn.disabled = false; }
     }
 
     function scheduleAutoGenerate() {
-      if (!settings.autoGenerate) return;
+      if (!settings.autoGenerate || editingId) return;
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => generatePlural(false), 750);
     }
 
     els.ka.addEventListener("input", () => {
-      if (!userEditedKaPlural) {
-        els.kaPl.value = kaPluralizeFallback(els.ka.value);
-      }
+      if (!userEditedKaPlural && !els.kaPl.value.trim()) els.kaPl.value = kaPluralizeFallback(els.ka.value);
       scheduleAutoGenerate();
     });
     els.deSg.addEventListener("input", scheduleAutoGenerate);
+    els.generateBtn.addEventListener("click", () => { userEditedPlural = false; userEditedKaPlural = false; generatePlural(true); });
 
-    els.generateBtn.addEventListener("click", () => {
-      userEditedPlural = false;
-      userEditedKaPlural = false;
-      generatePlural(true);
-    });
-
-    els.form.addEventListener("submit", async (e) => {
+    els.form.addEventListener("submit", (e) => {
       e.preventDefault();
       const ka = els.ka.value.trim();
-      let kaPlural = els.kaPl.value.trim() || kaPluralizeFallback(ka);
+      const kaPlural = els.kaPl.value.trim() || kaPluralizeFallback(ka);
       let deSingular = els.deSg.value.trim();
-      let dePlural = els.dePl.value.trim();
+      const dePlural = formatPluralWithArticle(els.dePl.value.trim(), deSingular) || "—";
+      const g = els.gender.value || extractGender(deSingular);
+      const cleanSg = normalizeGermanWord(deSingular);
+      if (g && !/^(der|die|das)\s+/i.test(deSingular)) deSingular = `${g} ${capitalizeFirst(cleanSg)}`;
 
-      if (!ka || !deSingular) return;
-
-      const normDe = normalizeGermanWord(deSingular).toLowerCase();
-      const exists = library.some((w) => normalizeGermanWord(w.de_singular).toLowerCase() === normDe);
-      if (exists) {
-        setStatus("ეს სიტყვა უკვე არსებობს ბიბლიოთეკაში.", "warn");
+      if (editingId) {
+        library = library.map((w) => w.id === editingId ? { ...w, ka, ka_plural: kaPlural, de_singular: deSingular, gender: g, de_plural: dePlural, plural_rule: els.rule.value.trim(), note: els.note.value.trim(), reviewed: true } : w);
+        saveJson(STORAGE_KEYS.library, library);
+        renderLibrary();
+        resetForm();
+        setStatus("განახლდა.", "ok");
         return;
       }
 
-      if (!dePlural || dePlural === "—") {
-        await generatePlural(true);
-        dePlural = els.dePl.value.trim();
-        kaPlural = els.kaPl.value.trim() || kaPluralizeFallback(ka);
-      }
-
-      const selectedGender = els.gender.value || extractGender(deSingular);
-      const cleanSg = normalizeGermanWord(deSingular);
-      if (selectedGender && !/^(der|die|das)\s+/i.test(deSingular)) {
-        deSingular = `${selectedGender} ${capitalizeFirst(cleanSg)}`;
-      }
-
-      const finalPlural = formatPluralWithArticle(dePlural, deSingular) || "—";
-
-      const item = {
-        id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        ka,
-        ka_plural: kaPlural || "—",
-        de_singular: deSingular,
-        gender: selectedGender,
-        de_plural: finalPlural,
-        plural_rule: els.rule.value.trim(),
-        note: els.note.value.trim(),
-        reviewed: false,
-        created_at: new Date().toISOString()
-      };
-
-      library.unshift(item);
+      library.unshift({ id: `w_${Date.now()}`, ka, ka_plural: kaPlural, de_singular: deSingular, gender: g, de_plural: dePlural, plural_rule: els.rule.value.trim(), note: els.note.value.trim(), reviewed: false });
       saveJson(STORAGE_KEYS.library, library);
       renderLibrary();
       resetForm();
-      setStatus("სიტყვა მრავლობითით დაემატა ბიბლიოთეკაში.", "ok");
+      setStatus("დაემატა.", "ok");
     });
 
     function resetForm() {
+      editingId = null;
+      els.formTitle.textContent = "ახალი სიტყვის დამატება";
+      els.submitBtn.textContent = "ბიბლიოთეკაში შენახვა";
       els.form.reset();
       userEditedPlural = false;
       userEditedKaPlural = false;
-      lastAutoKey = "";
     }
-
-    els.clearFormBtn.addEventListener("click", () => {
-      resetForm();
-      setStatus("");
-    });
+    els.clearFormBtn.addEventListener("click", () => { resetForm(); setStatus(""); });
 
     function renderLibrary() {
       const q = els.search.value.trim().toLowerCase();
       const mode = els.filter.value;
-
-      const filtered = library.filter((item) => {
+      const list = library.filter((item) => {
         if (mode === "reviewed" && !item.reviewed) return false;
         if (mode === "unreviewed" && item.reviewed) return false;
         if (!q) return true;
-        return (
-          item.ka.toLowerCase().includes(q) ||
-          (item.ka_plural || "").toLowerCase().includes(q) ||
-          item.de_singular.toLowerCase().includes(q) ||
-          (item.de_plural || "").toLowerCase().includes(q)
-        );
+        return item.ka.toLowerCase().includes(q) || (item.ka_plural || "").toLowerCase().includes(q) || item.de_singular.toLowerCase().includes(q) || (item.de_plural || "").toLowerCase().includes(q);
       });
-
       els.countBadge.textContent = `${library.length} სიტყვა`;
+      if (!list.length) { els.wordList.innerHTML = `<div class="small-note">სიტყვები არ მოიძებნა.</div>`; return; }
 
-      if (filtered.length === 0) {
-        els.wordList.innerHTML = `<div class="small-note">სიტყვები არ მოიძებნა.</div>`;
-        return;
-      }
-
-      els.wordList.innerHTML = filtered.map((item) => {
-        const kaPlDisplay = item.ka_plural || kaPluralizeFallback(item.ka) || "—";
-        return `
+      els.wordList.innerHTML = list.map((item) => `
         <div class="word-item" data-id="${escapeHtml(item.id)}">
           <div class="word-top">
             <div>
               <div class="word-de">${escapeHtml(item.de_singular)}</div>
-              <div class="word-pl">${escapeHtml(kaPlDisplay)} <span style="color:var(--muted); font-weight:500;">(${escapeHtml(item.de_plural || "—")})</span></div>
+              <div class="word-pl">${escapeHtml(item.ka_plural || "—")} <span style="color:var(--muted); font-weight:500;">(${escapeHtml(item.de_plural || "—")})</span></div>
               <div class="word-ka">${escapeHtml(item.ka)}</div>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-ghost" type="button" data-action="toggle-review">
-                ${item.reviewed ? "✓ გადამოწმებული" : "გადამოწმება"}
-              </button>
+            <div class="word-actions">
+              <button class="btn-ghost" type="button" data-action="edit">ჩასწორება</button>
+              <button class="btn-ghost" type="button" data-action="toggle-review">${item.reviewed ? "✓ გადამოწმებული" : "გადამოწმება"}</button>
               <button class="btn-danger" type="button" data-action="delete">წაშლა</button>
             </div>
           </div>
@@ -857,30 +667,41 @@
           <div class="badges">
             ${item.gender ? `<span class="badge">${escapeHtml(item.gender)}</span>` : ""}
             ${item.plural_rule ? `<span class="badge">${escapeHtml(item.plural_rule)}</span>` : ""}
-            <span class="badge ${item.reviewed ? "ok" : "warn"}">
-              ${item.reviewed ? "reviewed" : "needs review"}
-            </span>
+            <span class="badge ${item.reviewed ? "ok" : "warn"}">${item.reviewed ? "reviewed" : "needs review"}</span>
           </div>
-        </div>
-      `;
-      }).join("");
+        </div>`).join("");
     }
 
     els.wordList.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-action]");
       if (!btn) return;
-      const card = e.target.closest(".word-item");
-      const id = card?.dataset.id;
+      const id = e.target.closest(".word-item")?.dataset.id;
       const action = btn.dataset.action;
-
       if (action === "delete") {
         library = library.filter((w) => w.id !== id);
         saveJson(STORAGE_KEYS.library, library);
+        if (editingId === id) resetForm();
         renderLibrary();
       } else if (action === "toggle-review") {
         library = library.map((w) => w.id === id ? { ...w, reviewed: !w.reviewed } : w);
         saveJson(STORAGE_KEYS.library, library);
         renderLibrary();
+      } else if (action === "edit") {
+        const w = library.find((x) => x.id === id);
+        if (!w) return;
+        editingId = w.id;
+        els.formTitle.textContent = "სიტყვის ჩასწორება";
+        els.submitBtn.textContent = "ცვლილებების შენახვა";
+        els.ka.value = w.ka;
+        els.kaPl.value = w.ka_plural || "";
+        els.deSg.value = w.de_singular;
+        els.gender.value = w.gender || "";
+        els.dePl.value = w.de_plural && w.de_plural !== "—" ? w.de_plural : "";
+        els.rule.value = w.plural_rule || "";
+        els.note.value = w.note || "";
+        userEditedPlural = true;
+        userEditedKaPlural = true;
+        setStatus("რედაქტირების რეჟიმი.", "warn");
       }
     });
 
@@ -889,42 +710,116 @@
 
     els.exportBtn.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(library, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = "german-vocabulary.json";
       a.click();
-      URL.revokeObjectURL(url);
     });
 
     els.importInput.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!Array.isArray(parsed)) throw new Error("ფაილი უნდა შეიცავდეს მასივს.");
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) throw new Error("მასივი უნდა იყოს.");
         library = [...parsed, ...library];
         saveJson(STORAGE_KEYS.library, library);
         renderLibrary();
-        setStatus(`იმპორტირდა ${parsed.length} ჩანაწერი.`, "ok");
-      } catch (err) {
-        setStatus(`იმპორტის შეცდომა: ${err.message}`, "err");
-      } finally {
-        e.target.value = "";
-      }
+        setStatus(`იმპორტირდა ${parsed.length}.`, "ok");
+      } catch (err) { setStatus(err.message, "err"); }
+      finally { e.target.value = ""; }
     });
 
+    // Exercises
+    function getPool() { return library.length ? library : STARTER_WORDS; }
+
+    function buildQuestion() {
+      const mode = els.exerciseMode.value;
+      els.quizFeedback.textContent = "";
+      els.quizFeedback.className = "status";
+      selectedTokens = [];
+
+      if (mode === "sentence") {
+        const tpl = QUESTION_TEMPLATES[Math.floor(Math.random() * QUESTION_TEMPLATES.length)];
+        const shuffled = [...tpl.tokens].sort(() => Math.random() - 0.5);
+        currentQuestion = { mode, answer: tpl.tokens.join(" "), tokens: shuffled };
+        els.quizPrompt.innerHTML = `<div class="word-ka">თარგმანი: <strong>${escapeHtml(tpl.ka)}</strong></div><div class="word-de" style="margin-top:8px;" id="sentence-preview">...</div>`;
+        els.resetChipsBtn.style.display = "inline-block";
+        renderChips();
+        return;
+      }
+
+      els.resetChipsBtn.style.display = "none";
+      const pool = getPool();
+      const word = pool[Math.floor(Math.random() * pool.length)];
+
+      if (mode === "plural") {
+        currentQuestion = { mode, answer: word.de_plural, word };
+        els.quizPrompt.innerHTML = `<div class="word-de">${escapeHtml(word.de_singular)}</div><div class="word-ka">${escapeHtml(word.ka)} (${escapeHtml(word.ka_plural || "")})</div>`;
+        els.quizInputArea.innerHTML = `<input id="quiz-answer-input" type="text" placeholder="ჩაწერე მრავლობითი, მაგ: die Äpfel" />`;
+      } else {
+        const g = word.gender || extractGender(word.de_singular) || "der";
+        currentQuestion = { mode, answer: g, word };
+        els.quizPrompt.innerHTML = `<div class="word-de">___ ${escapeHtml(normalizeGermanWord(word.de_singular))}</div><div class="word-ka">${escapeHtml(word.ka)}</div>`;
+        els.quizInputArea.innerHTML = `<select id="quiz-answer-input"><option value="der">der</option><option value="die">die</option><option value="das">das</option></select>`;
+      }
+    }
+
+    function renderChips() {
+      const usedCount = {};
+      selectedTokens.forEach((t) => { usedCount[t] = (usedCount[t] || 0) + 1; });
+      const totalCount = {};
+      currentQuestion.tokens.forEach((t) => { totalCount[t] = (totalCount[t] || 0) + 1; });
+
+      const preview = document.getElementById("sentence-preview");
+      if (preview) preview.textContent = selectedTokens.length ? selectedTokens.join(" ") : "...";
+
+      els.quizInputArea.innerHTML = `<div class="word-bank">${
+        currentQuestion.tokens.map((tok, i) => {
+          const isUsed = (usedCount[tok] || 0) > 0 && selectedTokens.filter((x) => x === tok).length >= totalCount[tok];
+          return `<button type="button" class="chip ${isUsed ? "used" : ""}" data-tok="${escapeHtml(tok)}" data-idx="${i}">${escapeHtml(tok)}</button>`;
+        }).join("")
+      }</div>`;
+    }
+
+    els.quizInputArea.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip || currentQuestion?.mode !== "sentence") return;
+      selectedTokens.push(chip.dataset.tok);
+      renderChips();
+    });
+
+    els.resetChipsBtn.addEventListener("click", () => { selectedTokens = []; renderChips(); });
+
+    els.checkAnswerBtn.addEventListener("click", () => {
+      if (!currentQuestion) return;
+      score.total += 1;
+      let userAns = "";
+      if (currentQuestion.mode === "sentence") userAns = selectedTokens.join(" ").trim();
+      else userAns = (document.getElementById("quiz-answer-input")?.value || "").trim();
+
+      const ok = userAns.toLowerCase() === String(currentQuestion.answer || "").toLowerCase();
+      if (ok) {
+        score.ok += 1;
+        els.quizFeedback.textContent = "სწორია!";
+        els.quizFeedback.className = "status ok";
+      } else {
+        els.quizFeedback.textContent = `არასწორია. სწორი პასუხია: ${currentQuestion.answer}`;
+        els.quizFeedback.className = "status err";
+      }
+      els.scoreBadge.textContent = `ქულა: ${score.ok} / ${score.total}`;
+    });
+
+    els.exerciseMode.addEventListener("change", buildQuestion);
+    els.nextQuestionBtn.addEventListener("click", buildQuestion);
+
     function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+      return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
     hydrateSettingsUI();
     renderLibrary();
+    buildQuestion();
   </script>
 </body>
 </html>
