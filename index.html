@@ -242,7 +242,7 @@
 <body>
   <div class="container">
     <h1>გერმანული ლექსიკონი</h1>
-    <p class="subtitle">ჩაწერე ქართული და გერმანული მხოლობითი — მრავლობითი ავტომატურად შეივსება და შეინახება ბიბლიოთეკაში.</p>
+    <p class="subtitle">ჩაწერე ქართული და გერმანული მხოლობითი — მრავლობითი (არტიკლით და სიტყვით) ავტომატურად შეივსება და შეინახება ბიბლიოთეკაში.</p>
 
     <details class="card settings">
       <summary>API პარამეტრები (Proxy URL ან Gemini API Key)</summary>
@@ -298,7 +298,7 @@
               </select>
             </div>
             <div class="field">
-              <label for="de-pl-input">მრავლობითი (რედაქტირებადი)</label>
+              <label for="de-pl-input">მრავლობითი (არტიკლით + სიტყვით)</label>
               <input id="de-pl-input" type="text" placeholder="მაგ: die Äpfel" />
             </div>
           </div>
@@ -353,6 +353,29 @@
       library: "de_vocab_library_v1",
       cache: "de_plural_cache_v1",
       settings: "de_vocab_settings_v2"
+    };
+
+    // ხშირი გამონაკლისების ლოკალური ლექსიკონი (fallback-ისთვის)
+    const IRREGULAR_PLURALS = {
+      apfel: { gender: "der", plural: "die Äpfel", rule: "Umlaut (a -> ä)" },
+      wohnung: { gender: "die", plural: "die Wohnungen", rule: "-en" },
+      buch: { gender: "das", plural: "die Bücher", rule: "Umlaut + -er" },
+      haus: { gender: "das", plural: "die Häuser", rule: "Umlaut + -er" },
+      kind: { gender: "das", plural: "die Kinder", rule: "-er" },
+      mann: { gender: "der", plural: "die Männer", rule: "Umlaut + -er" },
+      frau: { gender: "die", plural: "die Frauen", rule: "-(e)n" },
+      tisch: { gender: "der", plural: "die Tische", rule: "-e" },
+      stuhl: { gender: "der", plural: "die Stühle", rule: "Umlaut + -e" },
+      stadt: { gender: "die", plural: "die Städte", rule: "Umlaut + -e" },
+      land: { gender: "das", plural: "die Länder", rule: "Umlaut + -er" },
+      wort: { gender: "das", plural: "die Wörter", rule: "Umlaut + -er (ვარიანტი: die Worte)" },
+      auto: { gender: "das", plural: "die Autos", rule: "-s" },
+      foto: { gender: "das", plural: "die Fotos", rule: "-s" },
+      freund: { gender: "der", plural: "die Freunde", rule: "-e" },
+      freundin: { gender: "die", plural: "die Freundinnen", rule: "-nen" },
+      student: { gender: "der", plural: "die Studenten", rule: "-en (n-Deklination)" },
+      milch: { gender: "die", plural: null, rule: "უმრავლობითო (kein Plural)" },
+      wasser: { gender: "das", plural: null, rule: "უმრავლობითო (kein Plural)" }
     };
 
     const els = {
@@ -412,12 +435,92 @@
       els.statusBox.className = `status ${type}`;
     }
 
+    function extractGender(deSg) {
+      const match = deSg.trim().toLowerCase().match(/^(der|die|das)\b/);
+      return match ? match[1] : "";
+    }
+
     function normalizeGermanWord(deSg) {
-      return deSg.trim().toLowerCase().replace(/^(der|die|das)\s+/i, "");
+      return deSg.trim().replace(/^(der|die|das)\s+/i, "").trim();
     }
 
     function normalizeKey(ka, deSg) {
-      return `${ka.trim().toLowerCase()}::${normalizeGermanWord(deSg)}`;
+      return `${ka.trim().toLowerCase()}::${normalizeGermanWord(deSg).toLowerCase()}`;
+    }
+
+    // უზრუნველყოფს, რომ მრავლობითს ყოველთვის ჰქონდეს არტიკლი ("die ...")
+    function formatPluralWithArticle(pluralValue, singularValue) {
+      if (pluralValue === null) return "kein Plural";
+      let raw = String(pluralValue || "").trim();
+      if (!raw || raw === "—") return "";
+
+      // თუ უკვე იწყება "die "-ით, გავწმინდოთ დუბლირებული არტიკლები
+      raw = raw.replace(/^(die\s+)+/i, "die ");
+      if (/^die\s+/i.test(raw)) {
+        const wordPart = raw.replace(/^die\s+/i, "").trim();
+        return `die ${capitalizeFirst(wordPart)}`;
+      }
+
+      // თუ მხოლოდ სუფიქსია, მაგ. "-en" ან "-e"
+      const baseWord = normalizeGermanWord(singularValue || "");
+      if (raw.startsWith("-") && baseWord) {
+        const suffix = raw.slice(1);
+        return `die ${capitalizeFirst(baseWord + suffix)}`;
+      }
+
+      return `die ${capitalizeFirst(raw)}`;
+    }
+
+    function capitalizeFirst(str) {
+      if (!str) return str;
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function localFallbackPlural(deSingular) {
+      const rawWord = normalizeGermanWord(deSingular);
+      const lower = rawWord.toLowerCase();
+      const gender = extractGender(deSingular) || els.gender.value || "";
+
+      if (IRREGULAR_PLURALS[lower]) {
+        const entry = IRREGULAR_PLURALS[lower];
+        return {
+          gender: gender || entry.gender,
+          de_singular: `${gender || entry.gender} ${capitalizeFirst(rawWord)}`.trim(),
+          de_plural: entry.plural || "kein Plural",
+          plural_rule: entry.rule,
+          note: "შევსებულია ლოკალური ლექსიკონიდან (fallback)."
+        };
+      }
+
+      if (!rawWord) return null;
+
+      let pluralWord = rawWord;
+      let rule = "ავტო-წესი";
+
+      if (/(ung|heit|keit|schaft|tion|tät|ik)$/i.test(rawWord)) {
+        pluralWord = `${rawWord}en`;
+        rule = "-en";
+      } else if (/in$/i.test(rawWord)) {
+        pluralWord = `${rawWord}nen`;
+        rule = "-nen";
+      } else if (/[aeiouäöü]$/i.test(rawWord)) {
+        pluralWord = `${rawWord}s`;
+        rule = "-s";
+      } else if (/(el|er|en)$/i.test(rawWord)) {
+        pluralWord = rawWord;
+        rule = "უცვლელი (0)";
+      } else {
+        pluralWord = `${rawWord}e`;
+        rule = "-e";
+      }
+
+      return {
+        gender,
+        de_singular: gender ? `${gender} ${capitalizeFirst(rawWord)}` : capitalizeFirst(rawWord),
+        de_plural: `die ${capitalizeFirst(pluralWord)}`,
+        plural_rule: rule,
+        note: "სავარაუდო ავტო-ფორმა; სასურველია გადამოწმება."
+      };
     }
 
     function hydrateSettingsUI() {
@@ -451,7 +554,6 @@
     async function callGeminiPlural(ka, deSingular) {
       const promptPayload = { ka, deSingular };
 
-      // 1) თუ Proxy/Worker URL მითითებულია, ჯერ მას გამოიძახებს
       if (settings.proxyUrl) {
         const res = await fetch(settings.proxyUrl, {
           method: "POST",
@@ -462,9 +564,8 @@
         return await res.json();
       }
 
-      // 2) პირდაპირი Gemini Interactions API
       if (!settings.apiKey) {
-        throw new Error("ჩაწერე Proxy URL ან Gemini API Key პარამეტრებში.");
+        throw new Error("API Key არ არის მითითებული.");
       }
 
       const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -473,7 +574,7 @@
       const prompt =
         `You are a German lexicography assistant. Given a Georgian meaning and a German singular noun, return ONLY valid JSON (no markdown, no backticks) with this exact structure:\n` +
         `{"gender":"der|die|das|null","de_singular":"der Tisch","de_plural":"die Tische","plural_rule":"short rule","note":"short Georgian note or null"}\n` +
-        `Rules: Infer gender if omitted. If multiple plurals exist by meaning, put primary in de_plural and explain alternatives in Georgian in note. If uncountable/no plural, set de_plural to null and explain in Georgian.\n\n` +
+        `Rules: Always include article "die " in de_plural (e.g. "die Äpfel"). Infer gender if omitted. If multiple plurals exist by meaning, put primary in de_plural and explain alternatives in Georgian in note. If uncountable/no plural, set de_plural to null and explain in Georgian.\n\n` +
         `ქართული: ${ka}\nგერმანული მხოლობითი: ${deSingular}`;
 
       const res = await fetch(endpoint, {
@@ -514,24 +615,45 @@
     }
 
     function applyResultToForm(result, allowOverwritePlural) {
-      if (result.de_singular) els.deSg.value = result.de_singular;
-      if (result.gender && ["der", "die", "das"].includes(result.gender)) {
-        els.gender.value = result.gender;
+      const currentSingular = els.deSg.value.trim();
+      const resolvedGender = (result.gender && ["der", "die", "das"].includes(result.gender))
+        ? result.gender
+        : extractGender(result.de_singular || currentSingular);
+
+      if (resolvedGender) {
+        els.gender.value = resolvedGender;
       }
-      if (allowOverwritePlural || !userEditedPlural) {
-        els.dePl.value = result.de_plural ?? "—";
+
+      const cleanWord = normalizeGermanWord(result.de_singular || currentSingular);
+      if (cleanWord) {
+        els.deSg.value = resolvedGender
+          ? `${resolvedGender} ${capitalizeFirst(cleanWord)}`
+          : capitalizeFirst(cleanWord);
+      }
+
+      const formattedPlural = formatPluralWithArticle(result.de_plural, els.deSg.value);
+      if (formattedPlural && (allowOverwritePlural || !userEditedPlural)) {
+        els.dePl.value = formattedPlural;
         userEditedPlural = false;
       }
-      if (result.plural_rule) els.rule.value = result.plural_rule;
-      if (result.note) els.note.value = result.note;
+
+      if (result.plural_rule && !els.rule.value.trim()) {
+        els.rule.value = result.plural_rule;
+      } else if (result.plural_rule && allowOverwritePlural) {
+        els.rule.value = result.plural_rule;
+      }
+
+      if (result.note && (!els.note.value.trim() || allowOverwritePlural)) {
+        els.note.value = result.note;
+      }
     }
 
     async function generatePlural(force = false) {
       const ka = els.ka.value.trim();
       const deSingular = els.deSg.value.trim();
-      if (!ka || !deSingular) return;
+      if (!deSingular) return;
 
-      const cacheKey = normalizeKey(ka, deSingular);
+      const cacheKey = normalizeKey(ka || "auto", deSingular);
 
       if (!force && pluralCache[cacheKey]) {
         applyResultToForm(pluralCache[cacheKey], false);
@@ -546,14 +668,20 @@
       setStatus("მრავლობითი ფორმა გენერირდება...", "warn");
 
       try {
-        const result = await callGeminiPlural(ka, deSingular);
+        const result = await callGeminiPlural(ka || "", deSingular);
         pluralCache[cacheKey] = result;
         saveJson(STORAGE_KEYS.cache, pluralCache);
         lastAutoKey = cacheKey;
-        applyResultToForm(result, force);
-        setStatus("მრავლობითი წარმატებით შეივსო.", "ok");
+        applyResultToForm(result, true);
+        setStatus("მრავლობითი (არტიკლით და სიტყვით) შეივსო.", "ok");
       } catch (err) {
-        setStatus(err.message || "გენერაციის შეცდომა.", "err");
+        const fallback = localFallbackPlural(deSingular);
+        if (fallback) {
+          applyResultToForm(fallback, true);
+          setStatus(`${err.message} — გამოყენებულია ლოკალური ავტო-ფორმა.`, "warn");
+        } else {
+          setStatus(err.message || "გენერაციის შეცდომა.", "err");
+        }
       } finally {
         els.generateBtn.disabled = false;
       }
@@ -581,33 +709,32 @@
 
       if (!ka || !deSingular) return;
 
-      const normDe = normalizeGermanWord(deSingular);
-      const exists = library.some((w) => normalizeGermanWord(w.de_singular) === normDe);
+      const normDe = normalizeGermanWord(deSingular).toLowerCase();
+      const exists = library.some((w) => normalizeGermanWord(w.de_singular).toLowerCase() === normDe);
       if (exists) {
         setStatus("ეს სიტყვა უკვე არსებობს ბიბლიოთეკაში.", "warn");
         return;
       }
 
       if (!dePlural || dePlural === "—") {
-        try {
-          await generatePlural(true);
-          dePlural = els.dePl.value.trim() || "—";
-        } catch {
-          // თუ API არ არის, მაინც შევინახოთ
-        }
+        await generatePlural(true);
+        dePlural = els.dePl.value.trim();
       }
 
-      const selectedGender = els.gender.value;
+      const selectedGender = els.gender.value || extractGender(deSingular);
+      const cleanSg = normalizeGermanWord(deSingular);
       if (selectedGender && !/^(der|die|das)\s+/i.test(deSingular)) {
-        deSingular = `${selectedGender} ${deSingular}`;
+        deSingular = `${selectedGender} ${capitalizeFirst(cleanSg)}`;
       }
+
+      const finalPlural = formatPluralWithArticle(dePlural, deSingular) || "—";
 
       const item = {
         id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         ka,
         de_singular: deSingular,
-        gender: selectedGender || extractGender(deSingular),
-        de_plural: dePlural || "—",
+        gender: selectedGender,
+        de_plural: finalPlural,
         plural_rule: els.rule.value.trim(),
         note: els.note.value.trim(),
         reviewed: false,
@@ -618,13 +745,8 @@
       saveJson(STORAGE_KEYS.library, library);
       renderLibrary();
       resetForm();
-      setStatus("სიტყვა დაემატა ბიბლიოთეკაში.", "ok");
+      setStatus("სიტყვა მრავლობითით დაემატა ბიბლიოთეკაში.", "ok");
     });
-
-    function extractGender(deSg) {
-      const match = deSg.trim().toLowerCase().match(/^(der|die|das)\b/);
-      return match ? match[1] : "";
-    }
 
     function resetForm() {
       els.form.reset();
