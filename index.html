@@ -1,103 +1,219 @@
-<!DOCTYPE html>
-<html lang="ka">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>გერმანული ლექსიკონი და სავარჯიშოები</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #111827;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+import { useMemo, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Download, Search, Upload } from "lucide-react";
+import { toast } from "sonner";
+import AppShell from "@/components/AppShell";
+import SettingsPanel from "@/components/SettingsPanel";
+import VocabularyForm from "@/components/VocabularyForm";
+import WordCard from "@/components/WordCard";
+import { useVocabulary } from "@/hooks/useVocabulary";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Wortschatz · German–Georgian Library" },
+      {
+        name: "description",
+        content: "Build a German vocabulary library with Georgian translations, automatic plurals and practice exercises.",
+      },
+    ],
+  }),
+  component: LibraryPage,
+});
+
+const FILTERS = [
+  { value: "all", label: "All" },
+  { value: "reviewed", label: "Reviewed" },
+  { value: "unreviewed", label: "Unreviewed" },
+];
+
+function LibraryPage() {
+  const { entries, ready, saveEntry, removeEntry, toggleReviewed, importEntries } = useVocabulary();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [editingId, setEditingId] = useState(null);
+  const fileRef = useRef(null);
+
+  const editing = entries.find((entry) => entry.id === editingId) || null;
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return entries.filter((entry) => {
+      if (filter === "reviewed" && !entry.reviewed) return false;
+      if (filter === "unreviewed" && entry.reviewed) return false;
+      if (!needle) return true;
+      return [entry.article, entry.german, entry.germanPlural, entry.georgian, entry.georgianPlural, entry.example]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle);
+    });
+  }, [entries, query, filter]);
+
+  const reviewedCount = entries.filter((entry) => entry.reviewed).length;
+
+  const handleSave = (data) => {
+    saveEntry(editingId ? { ...data, id: editingId } : data);
+    toast.success(editingId ? "Word updated." : "Word added.");
+    setEditingId(null);
+  };
+
+  const handleEdit = (entry) => {
+    setEditingId(entry.id);
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        document.getElementById("vocab-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
     }
+  };
 
-- { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `wortschatz-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${entries.length} words.`);
+  };
+
+  const handleImportFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.entries) ? parsed.entries : null;
+      if (!list) throw new Error("This file does not contain a word list.");
+      const { added, updated } = importEntries(list);
+      toast.success(`Imported ${added} new and ${updated} existing words.`);
+    } catch (failure) {
+      toast.error(failure.message || "That file could not be read.");
     }
+  };
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
-    }
+  return (
+    <AppShell>
+      <section className="rise">
+        <p className="text-[10px] uppercase tracking-[0.3em] text-[var(--ink-soft)]">Bibliothek</p>
+        <h1 className="mt-2 font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+          Your German–Georgian words
+        </h1>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-soft)]">
+          Every word carries its article, its German plural and the Georgian plural next to it. Practise them in the
+          exercises tab.
+        </p>
 
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 0.95rem; }
+        <div className="mt-6 flex flex-wrap gap-6 border-y border-[var(--line)] py-4">
+          <Stat label="Words" value={entries.length} />
+          <Stat label="Reviewed" value={reviewedCount} />
+          <Stat label="To review" value={entries.length - reviewedCount} />
+        </div>
+      </section>
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
+      <div className="rise-2 mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+        <div className="space-y-4 lg:sticky lg:top-24">
+          <VocabularyForm editing={editing} onSave={handleSave} onCancel={() => setEditingId(null)} />
+          <SettingsPanel />
+        </div>
 
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+        <section>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-soft)]" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search German, Georgian, plural…"
+                className="field pl-9"
+              />
+            </div>
+            <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--paper-2)] p-1">
+              {FILTERS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setFilter(option.value)}
+                  className={cn(
+                    "rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                    filter === option.value
+                      ? "bg-[var(--ink)] text-[var(--paper-2)]"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
-    .tab-btn.active {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
-    }
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-soft)]">
+              {filtered.length} {filtered.length === 1 ? "word" : "words"}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--ink-soft)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--ink-soft)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Import
+              </button>
+              <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleImportFile} className="hidden" />
+            </div>
+          </div>
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+          {!ready ? (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {[0, 1, 2, 3].map((key) => (
+                <div key={key} className="h-40 animate-pulse rounded-2xl border border-[var(--line)] bg-[var(--paper-2)]/60" />
+              ))}
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="paper-card mt-6 rounded-2xl px-6 py-14 text-center">
+              <p className="font-display text-xl tracking-tight">
+                {entries.length === 0 ? "Your library is empty" : "No words match"}
+              </p>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[var(--ink-soft)]">
+                {entries.length === 0
+                  ? "Add your first word with the form on the left and its plurals will be generated for you."
+                  : "Try another search term or switch the filter back to all words."}
+              </p>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {filtered.map((entry) => (
+                <WordCard
+                  key={entry.id}
+                  entry={entry}
+                  onEdit={handleEdit}
+                  onDelete={removeEntry}
+                  onToggleReviewed={toggleReviewed}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </AppShell>
+  );
+}
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 18px;
-      align-items: start;
-    }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min
+function Stat({ label, value }) {
+  return (
+    <div>
+      <p className="font-display text-2xl leading-none tracking-tight">{value}</p>
+      <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-[var(--ink-soft)]">{label}</p>
+    </div>
+  );
+}
