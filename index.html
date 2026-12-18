@@ -247,17 +247,17 @@
     <details class="card settings">
       <summary>API პარამეტრები (Proxy URL ან Gemini API Key)</summary>
       <div class="field">
-        <label for="proxy-url-input">Proxy / Worker Endpoint (რეკომენდებული GitHub Pages-ისთვის)</label>
+        <label for="proxy-url-input">Proxy / Worker Endpoint (სურვილისამებრ — პირდაპირ API-სთვის დატოვე ცარიელი)</label>
         <input id="proxy-url-input" type="url" placeholder="მაგ: https://your-worker.workers.dev/german-plural" />
-        <div class="small-note">თუ Proxy URL ცარიელია, გამოიყენება ქვემოთ ჩაწერილი API Key პირდაპირ ბრაუზერიდან.</div>
+        <div class="small-note">თუ Proxy URL ცარიელია, გამოიყენება Interactions API (<code>/v1beta/interactions</code>) და ქვემოთ ჩაწერილი API Key.</div>
       </div>
       <div class="field">
-        <label for="api-key-input">Gemini API Key (მხოლოდ ლოკალური ტესტისთვის)</label>
-        <input id="api-key-input" type="password" placeholder="AIza..." />
+        <label for="api-key-input">Gemini API Key</label>
+        <input id="api-key-input" type="password" placeholder="AQ.Ab8RN... ან AIza..." />
       </div>
       <div class="field">
         <label for="model-input">მოდელი</label>
-        <input id="model-input" type="text" value="gemini-2.5-flash" />
+        <input id="model-input" type="text" value="gemini-4-hydrogen" />
       </div>
       <div class="btn-row">
         <button id="save-settings-btn" class="btn-secondary" type="button">პარამეტრების შენახვა</button>
@@ -352,7 +352,7 @@
     const STORAGE_KEYS = {
       library: "de_vocab_library_v1",
       cache: "de_plural_cache_v1",
-      settings: "de_vocab_settings_v1"
+      settings: "de_vocab_settings_v2"
     };
 
     const els = {
@@ -386,7 +386,7 @@
     let settings = loadJson(STORAGE_KEYS.settings, {
       proxyUrl: "",
       apiKey: "",
-      model: "gemini-2.5-flash",
+      model: "gemini-4-hydrogen",
       autoGenerate: true
     });
 
@@ -412,15 +412,18 @@
       els.statusBox.className = `status ${type}`;
     }
 
+    function normalizeGermanWord(deSg) {
+      return deSg.trim().toLowerCase().replace(/^(der|die|das)\s+/i, "");
+    }
+
     function normalizeKey(ka, deSg) {
-      const cleanDe = deSg.trim().toLowerCase().replace(/^(der|die|das)\s+/, "");
-      return `${ka.trim().toLowerCase()}::${cleanDe}`;
+      return `${ka.trim().toLowerCase()}::${normalizeGermanWord(deSg)}`;
     }
 
     function hydrateSettingsUI() {
       els.proxyUrl.value = settings.proxyUrl || "";
       els.apiKey.value = settings.apiKey || "";
-      els.model.value = settings.model || "gemini-2.5-flash";
+      els.model.value = settings.model || "gemini-4-hydrogen";
       els.autoToggleBtn.textContent = `ავტო-გენერაცია: ${settings.autoGenerate ? "ჩართული" : "გამორთული"}`;
     }
 
@@ -429,7 +432,7 @@
         ...settings,
         proxyUrl: els.proxyUrl.value.trim(),
         apiKey: els.apiKey.value.trim(),
-        model: els.model.value.trim() || "gemini-2.5-flash"
+        model: els.model.value.trim() || "gemini-4-hydrogen"
       };
       saveJson(STORAGE_KEYS.settings, settings);
       setStatus("პარამეტრები შენახულია.", "ok");
@@ -446,10 +449,7 @@
     });
 
     async function callGeminiPlural(ka, deSingular) {
-      const promptPayload = {
-        ka,
-        deSingular
-      };
+      const promptPayload = { ka, deSingular };
 
       // 1) თუ Proxy/Worker URL მითითებულია, ჯერ მას გამოიძახებს
       if (settings.proxyUrl) {
@@ -462,59 +462,55 @@
         return await res.json();
       }
 
-      // 2) პირდაპირი Gemini API (მხოლოდ ლოკალური ტესტისთვის)
+      // 2) პირდაპირი Gemini Interactions API
       if (!settings.apiKey) {
         throw new Error("ჩაწერე Proxy URL ან Gemini API Key პარამეტრებში.");
       }
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
+      const model = settings.model || "gemini-4-hydrogen";
 
-      const body = {
-        systemInstruction: {
-          parts: [{
-            text:
-              "You are a German lexicography assistant for a vocabulary app. " +
-              "Given a Georgian meaning and a German singular noun (with or without article), " +
-              "return ONLY valid JSON matching the schema. Infer gender if omitted. " +
-              "If multiple plurals exist by meaning, put the primary one in de_plural and explain alternatives in Georgian in note. " +
-              "If no plural exists, set de_plural to null and explain in Georgian in note."
-          }]
-        },
-        contents: [{
-          role: "user",
-          parts: [{ text: `ქართული: ${ka}\nგერმანული მხოლობითი: ${deSingular}` }]
-        }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              gender: { type: "STRING", nullable: true },
-              de_singular: { type: "STRING" },
-              de_plural: { type: "STRING", nullable: true },
-              plural_rule: { type: "STRING", nullable: true },
-              note: { type: "STRING", nullable: true }
-            },
-            required: ["gender", "de_singular", "de_plural", "plural_rule", "note"]
-          }
-        }
-      };
+      const prompt =
+        `You are a German lexicography assistant. Given a Georgian meaning and a German singular noun, return ONLY valid JSON (no markdown, no backticks) with this exact structure:\n` +
+        `{"gender":"der|die|das|null","de_singular":"der Tisch","de_plural":"die Tische","plural_rule":"short rule","note":"short Georgian note or null"}\n` +
+        `Rules: Infer gender if omitted. If multiple plurals exist by meaning, put primary in de_plural and explain alternatives in Georgian in note. If uncountable/no plural, set de_plural to null and explain in Georgian.\n\n` +
+        `ქართული: ${ka}\nგერმანული მხოლობითი: ${deSingular}`;
 
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": settings.apiKey
+        },
+        body: JSON.stringify({
+          model,
+          input: prompt
+        })
       });
 
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
+        throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 180)}`);
       }
 
       const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error("ცარიელი პასუხი მოდელისგან.");
-      return JSON.parse(text);
+
+      let text = "";
+      if (typeof data.output === "string") {
+        text = data.output;
+      } else if (Array.isArray(data.outputs)) {
+        text = data.outputs.map((o) => o.text || o.content || "").join("");
+      } else if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+        text = data.candidates[0].content.parts[0].text;
+      } else {
+        text = JSON.stringify(data);
+      }
+
+      const cleaned = text.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("JSON პასუხი ვერ მოიძებნა: " + cleaned.slice(0, 120));
+
+      return JSON.parse(jsonMatch[0]);
     }
 
     function applyResultToForm(result, allowOverwritePlural) {
@@ -585,12 +581,19 @@
 
       if (!ka || !deSingular) return;
 
+      const normDe = normalizeGermanWord(deSingular);
+      const exists = library.some((w) => normalizeGermanWord(w.de_singular) === normDe);
+      if (exists) {
+        setStatus("ეს სიტყვა უკვე არსებობს ბიბლიოთეკაში.", "warn");
+        return;
+      }
+
       if (!dePlural || dePlural === "—") {
         try {
           await generatePlural(true);
           dePlural = els.dePl.value.trim() || "—";
         } catch {
-          // თუ API არ არის, მაინც შევინახოთ ცარიელი მრავლობითით
+          // თუ API არ არის, მაინც შევინახოთ
         }
       }
 
