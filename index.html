@@ -387,6 +387,13 @@
     .mlist li { margin-bottom: 2px; }
     .hint { color: var(--muted); font-size: 0.78rem; margin-left: 4px; }
 
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 50;
+      background: var(--ink-btn); color: var(--ink-btn-text);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.82rem;
+      opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 80vw;
+    }
+    .toast.show { opacity: 1; }
     .speak {
       border: 1px solid var(--border);
       background: var(--surface-soft);
@@ -483,6 +490,8 @@
     </div>
   </header>
 
+  <div id="toast" class="toast"></div>
+
   <main class="wrap">
     <section id="library-tab" class="tab-panel active">
       <div class="eyebrow">Bibliothek</div>
@@ -515,7 +524,8 @@
           <div class="field" style="margin:0;">
             <label for="voice-select">Audio voice</label>
             <select id="voice-select">
-              <option value="gemini">Gemini voice (best, uses your key)</option>
+              <option value="human">Human recordings (Wiktionary), else browser voice</option>
+              <option value="gemini">Gemini voice (paid)</option>
               <option value="google">Google Translate voice</option>
               <option value="browser">Browser / system voice</option>
             </select>
@@ -529,6 +539,7 @@
             <select id="tts-voice-select">
               <option>Kore</option><option>Puck</option><option>Charon</option><option>Aoede</option>
               <option>Fenrir</option><option>Zephyr</option><option>Leda</option><option>Orus</option>
+              <option>Sulafat</option><option>Gacrux</option><option>Achird</option><option>Algieba</option>
             </select>
           </div>
         </div>
@@ -694,7 +705,7 @@
     };
     const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
     const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-    const DEFAULT_TTS = "gemini-3.1-flash-tts-preview";
+    const DEFAULT_TTS = "gemini-3.8-flash-tts";
     const POS_LIST = ["noun", "verb", "adjective", "adverb", "other"];
     const POS_LABEL = { noun: "noun", verb: "verb", adjective: "adj.", adverb: "adv.", other: "other" };
 
@@ -833,8 +844,8 @@
     let library = load(KEYS.library, STARTER).map(migrate).filter((w) => w.de);
     save(KEYS.library, library);
     let cache = load(KEYS.cache, {});
-    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, voice: "gemini", ttsModel: DEFAULT_TTS, ttsVoice: "Kore", ...load(KEYS.settings, {}) };
-    if (settings.voiceV !== 2) { settings.voice = "gemini"; settings.voiceV = 2; save(KEYS.settings, settings); }
+    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, voice: "human", ttsModel: DEFAULT_TTS, ttsVoice: "Kore", ...load(KEYS.settings, {}) };
+    if (settings.voiceV !== 4) { settings.voice = "human"; settings.ttsModel = DEFAULT_TTS; settings.voiceV = 4; save(KEYS.settings, settings); }
     // An old proxy URL that points to Google itself can never work (wrong request format) -> drop it.
     if (settings.model === "gemini-2.5-flash") { settings.model = DEFAULT_MODEL; save(KEYS.settings, settings); }  // retired model
     if (/googleapis\.com/i.test(settings.proxyUrl || "")) { settings.proxyUrl = ""; save(KEYS.settings, settings); }
@@ -892,6 +903,16 @@
     });
 
     /* ---------- audio (browser text-to-speech, no key needed) ---------- */
+    let toastT = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+    const APP_VERSION = "v7";
+
     let deVoice = null;
     const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
     function pickVoice() {
@@ -918,6 +939,7 @@
       if (deVoice) u.voice = deVoice;
       u.rate = slow ? 0.7 : 0.9;
       speechSynthesis.speak(u);
+      toast(`🔊 Browser voice · ${deVoice ? deVoice.name : "NO German voice found (will sound English)"} · ${APP_VERSION}`);
       if (!deVoice && speechSynthesis.getVoices().length) {
         setStatus("No German voice found on this device. Install one in your system language settings.", "warn");
       }
@@ -929,6 +951,7 @@
       a.referrerPolicy = "no-referrer";
       a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(t)}${slow ? "&ttsspeed=0.3" : ""}`;
       curAudio = a;
+      toast(`🔊 Google Translate voice · ${APP_VERSION}`);
       a.addEventListener("error", () => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
       const p = a.play();
       if (p && p.catch) p.catch(() => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
@@ -948,54 +971,118 @@
       return audioCtx;
     }
 
-    function pcmToFloat(b64) {
+    // Newer TTS models (3.8) answer with a WAV file, older ones with raw 16-bit PCM. Handle both.
+    async function toAudioBuffer(ctx, b64, mime) {
       const bin = atob(b64);
-      const n = bin.length >> 1;
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (bytes.length > 12 && bin.slice(0, 4) === "RIFF") return await ctx.decodeAudioData(bytes.buffer.slice(0));
+      const rate = Number((/rate=(\d+)/.exec(mime || "") || [])[1]) || 24000;
+      const n = bytes.length >> 1;
+      const dv = new DataView(bytes.buffer);
       const f = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
-        if (v >= 32768) v -= 65536;
-        f[i] = v / 32768;
+      for (let i = 0; i < n; i++) f[i] = dv.getInt16(2 * i, true) / 32768;
+      const buf = ctx.createBuffer(1, n, rate);
+      buf.copyToChannel(f, 0);
+      return buf;
+    }
+
+    async function ttsCall(model, body) {
+      const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        let detail = "";
+        try { detail = (await res.json())?.error?.message || ""; } catch { /* ignore */ }
+        const err = new Error(`HTTP ${res.status}${detail ? `: ${detail.slice(0, 120)}` : ""}`);
+        err.status = res.status;
+        throw err;
       }
-      return f;
+      return res.json();
     }
 
     async function geminiSpeak(t, slow, seq) {
       if (!settings.apiKey) throw new Error("no API key");
       const ctx = ensureCtx();
       if (!ctx) throw new Error("no audio support");
+      const model = settings.ttsModel || DEFAULT_TTS;
       const voice = settings.ttsVoice || "Kore";
-      const key = `${voice}|${slow ? 1 : 0}|${t}`;
-      let pcm = audioCache.get(key);
+      const key = `${model}|${voice}|${slow ? 1 : 0}|${t}`;
+      let buf = audioCache.get(key);
 
-      if (!pcm) {
-        const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(settings.ttsModel || DEFAULT_TTS)}:generateContent`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Sprich den folgenden deutschen Text als Muttersprachler mit korrekter deutscher Aussprache, klar und natürlich${slow ? ", sehr langsam" : ", in ruhigem Tempo"}. Sprich nur den Text, nichts anderes:\n${t}` }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: { languageCode: "de-DE", voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
-            }
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const b64 = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData)?.inlineData?.data;
-        if (!b64) throw new Error("no audio returned");
-        pcm = pcmToFloat(b64);
-        audioCache.set(key, pcm);
+      if (!buf) {
+        // Old models (2.5 / 3.1) need the instruction inside the text. Newer ones read the text word for word,
+        // so the instruction goes into speech_metadata instead.
+        const legacy = /(^|-)(2\.5|3\.1)-/.test(model);
+        const style = `Native German speaker. Pronounce the text in German, clearly${slow ? ", very slowly" : ", at a calm pace"}.`;
+        const voiceCfg = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
+        const gen = (cfg) => ({ responseModalities: ["AUDIO"], ...(cfg ? { speechConfig: cfg } : {}) });
+        const attempts = legacy
+          ? [{ contents: [{ parts: [{ text: `Sprich den folgenden deutschen Text als Muttersprachler mit korrekter deutscher Aussprache${slow ? ", sehr langsam" : ", in ruhigem Tempo"}. Sprich nur den Text:\n${t}` }] }],
+               generationConfig: gen({ languageCode: "de-DE", ...voiceCfg }) }]
+          : [
+              { contents: [{ parts: [{ text: t, speech_metadata: { style } }] }], generationConfig: gen(voiceCfg) },
+              { contents: [{ parts: [{ text: t }] }], generationConfig: gen(voiceCfg) },
+              { contents: [{ parts: [{ text: t }] }], generationConfig: gen(null) }
+            ];
+
+        let data = null, lastErr = null;
+        for (const body of attempts) {
+          try { data = await ttsCall(model, body); break; }
+          catch (e) { lastErr = e; if (e.status !== 400) throw e; }   // only a rejected request format is retried
+        }
+        if (!data) throw lastErr || new Error("no audio returned");
+
+        const part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData);
+        if (!part) throw new Error("no audio returned");
+        buf = await toAudioBuffer(ctx, part.inlineData.data, part.inlineData.mimeType);
+        audioCache.set(key, buf);
       }
 
       if (seq !== speakSeq) return;      // user clicked something else meanwhile
-      const buf = ctx.createBuffer(1, pcm.length, 24000);
-      buf.copyToChannel(pcm, 0);
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
       curSrc = src;
       src.start();
+      toast(`🔊 Gemini voice · ${voice} · ${model} · ${APP_VERSION}`);
+    }
+
+    /* Human recordings from Wikimedia Commons (the files behind Wiktionary's audio buttons).
+       Naming convention: File:De-<word>.ogg. Free, native speakers, single words only. */
+    const WIKT_KEY = "wg_lexi_wikt_v1";
+    let wikt = load(WIKT_KEY, {});      // word -> url | "" (= checked, no recording)
+
+    async function wiktUrl(word) {
+      const k = word.toLowerCase();
+      if (k in wikt) return wikt[k];
+      const names = [...new Set([word, cap(word), lowerFirst(word)])];
+      const titles = [...names.map((n) => `File:De-${n}.ogg`), ...names.map((n) => `File:De-at-${n}.ogg`)];
+      const api = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&titles=${encodeURIComponent(titles.join("|"))}`;
+      const res = await fetch(api);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const pages = Object.values((await res.json())?.query?.pages || {});
+      const hit = titles.map((t) => pages.find((pg) => pg.title === t && pg.imageinfo?.[0]?.url)).find(Boolean);
+      const url = hit ? hit.imageinfo[0].url : "";
+      wikt[k] = url;
+      save(WIKT_KEY, wikt);
+      return url;
+    }
+
+    async function humanSpeak(t, slow, seq) {
+      const word = normSg(t);
+      if (!word || /\s/.test(word)) throw new Error("not a single word");
+      const url = await wiktUrl(word);
+      if (!url) throw new Error("no recording");
+      if (seq !== speakSeq) return;
+      const a = new Audio(url);
+      a.referrerPolicy = "no-referrer";
+      if (slow) a.playbackRate = 0.75;
+      curAudio = a;
+      await a.play();
+      toast(`🔊 Human recording (Wiktionary) · ${word} · ${APP_VERSION}`);
     }
 
     function speak(text, slow = false) {
@@ -1003,12 +1090,17 @@
       if (!t) return;
       stopAudio();
       const seq = ++speakSeq;
+      if (settings.voice === "human") {
+        humanSpeak(t, slow, seq).catch(() => { if (seq === speakSeq) browserSpeak(t, slow); });
+        return;
+      }
       if (settings.voice === "browser") return browserSpeak(t, slow);
       if (settings.voice === "google") return googleSpeak(t, slow);
       ensureCtx();                       // must happen inside the click so the browser allows sound
       geminiSpeak(t, slow, seq).catch((e) => {
         if (seq !== speakSeq) return;
         setStatus(`Gemini voice failed (${e.message}). Using Google voice instead.`, "warn");
+        toast(`Gemini voice failed: ${e.message}`);
         googleSpeak(t, slow);
       });
     }
@@ -1031,7 +1123,7 @@
       $("api-key-input").value = settings.apiKey || "";
       $("model-input").value = settings.model || DEFAULT_MODEL;
       $("auto-toggle").checked = settings.autoTranslate !== false;
-      $("voice-select").value = ["gemini", "google", "browser"].includes(settings.voice) ? settings.voice : "gemini";
+      $("voice-select").value = ["human", "gemini", "google", "browser"].includes(settings.voice) ? settings.voice : "human";
       $("tts-model-input").value = settings.ttsModel || DEFAULT_TTS;
       $("tts-voice-select").value = settings.ttsVoice || "Kore";
     }
