@@ -511,12 +511,26 @@
             <input id="model-input" type="text" value="gemini-3.5-flash-lite" />
           </div>
         </div>
-        <div class="field" style="margin:12px 0 0; max-width:320px;">
-          <label for="voice-select">Audio voice</label>
-          <select id="voice-select">
-            <option value="google">Google Translate voice</option>
-            <option value="browser">Browser / system voice</option>
-          </select>
+        <div class="api-grid" style="margin-top:12px;">
+          <div class="field" style="margin:0;">
+            <label for="voice-select">Audio voice</label>
+            <select id="voice-select">
+              <option value="gemini">Gemini voice (best, uses your key)</option>
+              <option value="google">Google Translate voice</option>
+              <option value="browser">Browser / system voice</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="tts-model-input">Gemini voice model</label>
+            <input id="tts-model-input" type="text" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="tts-voice-select">Voice name</label>
+            <select id="tts-voice-select">
+              <option>Kore</option><option>Puck</option><option>Charon</option><option>Aoede</option>
+              <option>Fenrir</option><option>Zephyr</option><option>Leda</option><option>Orus</option>
+            </select>
+          </div>
         </div>
         <div class="submit-row" style="margin-top:12px;">
           <button id="save-settings-btn" class="btn-light" type="button">Save settings</button>
@@ -680,6 +694,7 @@
     };
     const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
     const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    const DEFAULT_TTS = "gemini-3.1-flash-tts-preview";
     const POS_LIST = ["noun", "verb", "adjective", "adverb", "other"];
     const POS_LABEL = { noun: "noun", verb: "verb", adjective: "adj.", adverb: "adv.", other: "other" };
 
@@ -818,7 +833,8 @@
     let library = load(KEYS.library, STARTER).map(migrate).filter((w) => w.de);
     save(KEYS.library, library);
     let cache = load(KEYS.cache, {});
-    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, voice: "google", ...load(KEYS.settings, {}) };
+    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, voice: "gemini", ttsModel: DEFAULT_TTS, ttsVoice: "Kore", ...load(KEYS.settings, {}) };
+    if (settings.voiceV !== 2) { settings.voice = "gemini"; settings.voiceV = 2; save(KEYS.settings, settings); }
     // An old proxy URL that points to Google itself can never work (wrong request format) -> drop it.
     if (settings.model === "gemini-2.5-flash") { settings.model = DEFAULT_MODEL; save(KEYS.settings, settings); }  // retired model
     if (/googleapis\.com/i.test(settings.proxyUrl || "")) { settings.proxyUrl = ""; save(KEYS.settings, settings); }
@@ -891,6 +907,7 @@
     let curAudio = null;
     function stopAudio() {
       if (curAudio) { try { curAudio.pause(); } catch { /* ignore */ } curAudio = null; }
+      if (curSrc) { try { curSrc.stop(); } catch { /* ignore */ } curSrc = null; }
       if (canSpeak) speechSynthesis.cancel();
     }
 
@@ -917,12 +934,83 @@
       if (p && p.catch) p.catch(() => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
     }
 
+    /* Gemini TTS: natural voice, uses your API key. Returns raw 16-bit PCM at 24 kHz. */
+    const audioCache = new Map();     // "voice|slow|text" -> Float32Array (so repeated clicks cost nothing)
+    let audioCtx = null;
+    let curSrc = null;
+    let speakSeq = 0;
+
+    function ensureCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function pcmToFloat(b64) {
+      const bin = atob(b64);
+      const n = bin.length >> 1;
+      const f = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+        if (v >= 32768) v -= 65536;
+        f[i] = v / 32768;
+      }
+      return f;
+    }
+
+    async function geminiSpeak(t, slow, seq) {
+      if (!settings.apiKey) throw new Error("no API key");
+      const ctx = ensureCtx();
+      if (!ctx) throw new Error("no audio support");
+      const voice = settings.ttsVoice || "Kore";
+      const key = `${voice}|${slow ? 1 : 0}|${t}`;
+      let pcm = audioCache.get(key);
+
+      if (!pcm) {
+        const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(settings.ttsModel || DEFAULT_TTS)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Sprich den folgenden deutschen Text als Muttersprachler mit korrekter deutscher Aussprache, klar und natürlich${slow ? ", sehr langsam" : ", in ruhigem Tempo"}. Sprich nur den Text, nichts anderes:\n${t}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { languageCode: "de-DE", voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const b64 = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData)?.inlineData?.data;
+        if (!b64) throw new Error("no audio returned");
+        pcm = pcmToFloat(b64);
+        audioCache.set(key, pcm);
+      }
+
+      if (seq !== speakSeq) return;      // user clicked something else meanwhile
+      const buf = ctx.createBuffer(1, pcm.length, 24000);
+      buf.copyToChannel(pcm, 0);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      curSrc = src;
+      src.start();
+    }
+
     function speak(text, slow = false) {
       const t = String(text || "").trim().slice(0, 190);
       if (!t) return;
       stopAudio();
-      if (settings.voice === "browser") browserSpeak(t, slow);
-      else googleSpeak(t, slow);
+      const seq = ++speakSeq;
+      if (settings.voice === "browser") return browserSpeak(t, slow);
+      if (settings.voice === "google") return googleSpeak(t, slow);
+      ensureCtx();                       // must happen inside the click so the browser allows sound
+      geminiSpeak(t, slow, seq).catch((e) => {
+        if (seq !== speakSeq) return;
+        setStatus(`Gemini voice failed (${e.message}). Using Google voice instead.`, "warn");
+        googleSpeak(t, slow);
+      });
     }
 
     // any 🔊 button with data-speak (cards, exercises); double click = slow
@@ -943,7 +1031,9 @@
       $("api-key-input").value = settings.apiKey || "";
       $("model-input").value = settings.model || DEFAULT_MODEL;
       $("auto-toggle").checked = settings.autoTranslate !== false;
-      $("voice-select").value = settings.voice === "browser" ? "browser" : "google";
+      $("voice-select").value = ["gemini", "google", "browser"].includes(settings.voice) ? settings.voice : "gemini";
+      $("tts-model-input").value = settings.ttsModel || DEFAULT_TTS;
+      $("tts-voice-select").value = settings.ttsVoice || "Kore";
     }
     $("save-settings-btn").addEventListener("click", () => {
       settings = {
@@ -951,7 +1041,9 @@
         proxyUrl: $("proxy-url-input").value.trim(),
         apiKey: $("api-key-input").value.trim(),
         model: $("model-input").value.trim() || DEFAULT_MODEL,
-        voice: $("voice-select").value
+        voice: $("voice-select").value,
+        ttsModel: $("tts-model-input").value.trim() || DEFAULT_TTS,
+        ttsVoice: $("tts-voice-select").value
       };
       save(KEYS.settings, settings);
       setStatus("Settings saved.", "ok");
