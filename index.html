@@ -669,6 +669,57 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .diff-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 1.18rem;
+      font-family: Georgia, "Times New Roman", serif;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .diff-ok {
+      color: var(--ok-fg);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-weight: 600;
+    }
+    .diff-bad {
+      color: var(--err-fg);
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .diff-missing {
+      color: var(--err-fg);
+      background: var(--err-bg);
+      border: 1px dashed var(--err-border);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 0.95rem;
+    }
+    .diff-tick {
+      color: var(--ok-fg);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .diff-expected {
+      width: 100%;
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
     .summary-box {
       text-align: center;
       padding: 20px 10px;
@@ -886,7 +937,6 @@
             <button type="button" class="mode-btn active" data-mode="translate">Translation</button>
             <button type="button" class="mode-btn" data-mode="plural">Plural</button>
             <button type="button" class="mode-btn" data-mode="article">Article</button>
-            <button type="button" class="mode-btn" data-mode="sentence">Word order</button>
             <button type="button" class="mode-btn" data-mode="flashcards">Flashcards</button>
           </div>
 
@@ -1654,39 +1704,21 @@
       return [...library];
     }
 
-    function buildSentenceItems(words, count) {
-      const withSentences = words.filter((w) => String(w.example || "").trim().split(/\s+/).length >= 3);
-      if (!withSentences.length) return [];
-      const pool = shuffle(withSentences);
-      const items = [];
-      for (let i = 0; i < Math.min(count, pool.length); i++) {
-        const w = pool[i];
-        const tokens = w.example.trim().split(/\s+/);
-        items.push({ type: "sentence", word: w, tokens, ka: w.example_ka || w.de });
-      }
-      return items;
-    }
-
     function startSession(customWords = null) {
       $("summary-area").classList.add("hidden");
       $("quiz-body").classList.remove("hidden");
 
       const rawPool = customWords && customWords.length ? [...customWords] : getPoolWords();
+      let base = [...rawPool];
+      if (currentMode === "plural") base = base.filter((w) => w.pos === "noun" && w.de_plural);
+      if (currentMode === "article") base = base.filter((w) => w.pos === "noun" && w.gender);
+      if (currentMode === "translate") base = base.filter((w) => w.meanings.length);
 
-      if (currentMode === "sentence") {
-        queue = buildSentenceItems(rawPool, SESSION_SIZE);
-      } else {
-        let base = [...rawPool];
-        if (currentMode === "plural") base = base.filter((w) => w.pos === "noun" && w.de_plural);
-        if (currentMode === "article") base = base.filter((w) => w.pos === "noun" && w.gender);
-        if (currentMode === "translate") base = base.filter((w) => w.meanings.length);
-
-        const shuffled = shuffle(base);
-        queue = [];
-        if (shuffled.length) {
-          const targetLen = currentMode === "flashcards" ? shuffled.length : Math.min(SESSION_SIZE, shuffled.length);
-          for (let i = 0; i < targetLen; i++) queue.push({ type: currentMode, word: shuffled[i % shuffled.length] });
-        }
+      const shuffled = shuffle(base);
+      queue = [];
+      if (shuffled.length) {
+        const targetLen = currentMode === "flashcards" ? shuffled.length : Math.min(SESSION_SIZE, shuffled.length);
+        for (let i = 0; i < targetLen; i++) queue.push({ type: currentMode, word: shuffled[i % shuffled.length] });
       }
 
       sessionIndex = 0;
@@ -1773,35 +1805,23 @@
         return;
       }
 
-      if (item.type === "sentence") {
-        currentQ = { mode: "sentence", word: item.word, answer: item.tokens.join(" "), tokens: shuffle(item.tokens), isMcq: false };
-        $("quiz-prompt").innerHTML = `<div class="quiz-sub">${esc(item.ka)}</div><div class="quiz-word" id="q-preview" style="margin-top:10px;">...</div>`;
-        $("reset-chips-btn").style.display = "inline-block";
-        setCheckButtonState("check");
-        renderChips();
-        return;
-      }
-
       const w = item.word;
 
       if (item.type === "translate") {
-        const accept = new Set(w.meanings.map((m) => m.ka));
-        const correct = pick(w.meanings).ka;
-        const distractors = shuffle([...new Set(library.flatMap((x) => x.meanings.map((m) => m.ka)))].filter((k) => !accept.has(k))).slice(0, 3);
-        if (distractors.length < 1) {
-          $("quiz-prompt").innerHTML = `<div class="quiz-sub">არჩევითი ტესტისთვის საჭიროა მინიმუმ 2 განსხვავებული სიტყვა.</div>`;
-          $("check-answer-btn").classList.add("hidden");
-          return;
-        }
-        const options = shuffle([correct, ...distractors]);
-        currentQ = { mode: "translate", word: w, answer: correct, accept, options, isMcq: true };
+        const expectedDe = w.de;
+        const expectedWithArt = displayDe(w);
+        currentQ = { mode: "translate", word: w, answer: expectedDe, expectedWithArt, isMcq: false };
         const badge = w.pos === "noun" && w.gender ? `<span class="art-badge art-${w.gender}">${w.gender}</span>` : `<span class="art-badge art-pos">${POS_LABEL[w.pos] || ""}</span>`;
         $("quiz-prompt").innerHTML = `
-          <div class="word-head">${badge}<span class="quiz-word">${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}">🔊</button></div>
-          <div class="quiz-sub">${w.ka_read ? esc(w.ka_read) : ""}</div>
+          <div class="word-head">${badge}<span class="quiz-word">${esc(kaText(w))}</span></div>
+          <div class="quiz-sub">ჩაწერე გერმანულად${w.pos === "noun" && w.gender ? " (არტიკლი არ არის აუცილებელი)" : ""}</div>
+        `;
+        $("quiz-input-area").innerHTML = `
+          <div class="field"><input id="q-input" type="text" placeholder="${w.pos === "noun" ? "მაგ. Apfel ან der Apfel" : "ჩაწერე გერმანულად..."}" autocomplete="off" /></div>
+          <div id="diff-area"></div>
         `;
         setCheckButtonState("check");
-        renderMcq();
+        setTimeout(() => $("q-input")?.focus(), 20);
         return;
       }
 
@@ -1931,6 +1951,43 @@
       renderChips();
     });
 
+    function normDeAnswer(s, pos) {
+      let t = String(s || "").trim().replace(/\s+/g, " ");
+      if (pos === "noun") t = t.replace(/^(der|die|das)\s+/i, "").trim();
+      return t;
+    }
+
+    function renderCharDiff(userRaw, targetRaw) {
+      const a = [...String(userRaw || "")];
+      const b = [...String(targetRaw || "")];
+      const n = a.length, m = b.length;
+      const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+      for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+          dp[i][j] = a[i].toLowerCase() === b[j].toLowerCase()
+            ? 1 + dp[i + 1][j + 1]
+            : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      let i = 0, j = 0;
+      const parts = [];
+      while (i < n && j < m) {
+        if (a[i].toLowerCase() === b[j].toLowerCase()) {
+          parts.push(`<span class="diff-ok">${esc(a[i])}</span>`);
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          parts.push(`<span class="diff-bad">${esc(a[i])}</span>`);
+          i++;
+        } else {
+          parts.push(`<span class="diff-missing">+${esc(b[j])}</span>`);
+          j++;
+        }
+      }
+      while (i < n) { parts.push(`<span class="diff-bad">${esc(a[i])}</span>`); i++; }
+      while (j < m) { parts.push(`<span class="diff-missing">+${esc(b[j])}</span>`); j++; }
+      return `<div class="diff-box">${parts.join("")}<div class="diff-expected">სწორი ფორმა: <b>${esc(targetRaw)}</b></div></div>`;
+    }
+
     const normPl = (s) => String(s || "").trim().toLowerCase().replace(/^die\s+/, "");
 
     $("check-answer-btn").addEventListener("click", () => {
@@ -1948,9 +2005,17 @@
         const ok = currentQ.accept ? currentQ.accept.has(chosen) : chosen === currentQ.answer;
         const expected = currentQ.accept ? [...currentQ.accept].join(", ") : currentQ.answer;
         finishAnswer(ok, expected);
-      } else if (currentQ.mode === "sentence") {
-        const ok = selectedTokens.join(" ").trim().toLowerCase() === currentQ.answer.toLowerCase();
-        finishAnswer(ok, currentQ.answer);
+      } else if (currentQ.mode === "translate") {
+        const rawInput = $("q-input")?.value || "";
+        const normalizedUser = normDeAnswer(rawInput, currentQ.word.pos);
+        const normalizedTarget = normDeAnswer(currentQ.answer, currentQ.word.pos);
+        const ok = normalizedUser.toLowerCase() === normalizedTarget.toLowerCase();
+        if (ok) {
+          $("diff-area").innerHTML = `<div class="diff-box"><span class="diff-ok">${esc(rawInput.trim() || currentQ.expectedWithArt)}</span><span class="diff-tick">✓</span></div>`;
+        } else {
+          $("diff-area").innerHTML = renderCharDiff(normalizedUser, normalizedTarget);
+        }
+        finishAnswer(ok, currentQ.expectedWithArt);
       } else if (currentQ.mode === "plural") {
         const ok = normPl($("q-input")?.value) === normPl(currentQ.answer);
         finishAnswer(ok, currentQ.answer);
@@ -2008,7 +2073,7 @@
       if (!$("exercises-tab").classList.contains("active")) return;
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
-        if (e.key === "Enter" && currentQ?.mode === "plural") {
+        if (e.key === "Enter" && (currentQ?.mode === "plural" || currentQ?.mode === "translate")) {
           e.preventDefault();
           $("check-answer-btn").click();
         }
