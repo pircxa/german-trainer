@@ -387,6 +387,22 @@
     .mlist li { margin-bottom: 2px; }
     .hint { color: var(--muted); font-size: 0.78rem; margin-left: 4px; }
 
+    .speak {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      line-height: 1;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex: none;
+    }
+    .speak:hover { background: var(--bg); }
+    .pron { color: var(--muted); }
+    .pron b { color: var(--text); font-weight: 500; }
+
     .example-quote {
       margin-top: 12px;
       padding-left: 12px;
@@ -492,15 +508,22 @@
           </div>
           <div class="field" style="margin:0;">
             <label for="model-input">Model</label>
-            <input id="model-input" type="text" value="gemini-2.5-flash" />
+            <input id="model-input" type="text" value="gemini-3.5-flash-lite" />
           </div>
+        </div>
+        <div class="field" style="margin:12px 0 0; max-width:320px;">
+          <label for="voice-select">Audio voice</label>
+          <select id="voice-select">
+            <option value="google">Google Translate voice</option>
+            <option value="browser">Browser / system voice</option>
+          </select>
         </div>
         <div class="submit-row" style="margin-top:12px;">
           <button id="save-settings-btn" class="btn-light" type="button">Save settings</button>
           <button id="clear-proxy-btn" class="btn-light" type="button">Clear Proxy</button>
           <button id="clear-cache-btn" class="btn-light" type="button">Clear cache</button>
         </div>
-        <div class="helper">Leave the proxy empty to call Google directly with your key. Tip: gemini-2.5-pro gives better translations but is slower.</div>
+        <div class="helper">Leave the proxy empty to call Google directly with your key. Tip: a larger Gemini model gives better translations but is slower.</div>
       </details>
 
       <div class="layout">
@@ -514,7 +537,10 @@
               <input id="de-input" type="text" placeholder="Apfel, laufen, nett …" required />
               <div class="inline-row">
                 <label class="check"><input type="checkbox" id="auto-toggle" checked /> Auto-translate</label>
-                <button type="button" class="mini-gen" id="generate-btn">✦ Translate</button>
+                <span style="display:inline-flex; gap:6px;">
+                  <button type="button" class="mini-gen" id="speak-btn" title="Listen">🔊 Listen</button>
+                  <button type="button" class="mini-gen" id="generate-btn">✦ Translate</button>
+                </span>
               </div>
               <div id="lookup-status" class="status" style="margin-top:6px;"></div>
             </div>
@@ -554,6 +580,16 @@
             <div class="field" id="ka-plural-field">
               <label for="ka-pl-input">Georgian plural</label>
               <input id="ka-pl-input" type="text" placeholder="ვაშლები" />
+            </div>
+
+            <div class="field">
+              <label for="ipa-input">Pronunciation (IPA)</label>
+              <input id="ipa-input" type="text" placeholder="[ˈapfl̩]" />
+            </div>
+
+            <div class="field">
+              <label for="ka-read-input">Reads like (Georgian letters)</label>
+              <input id="ka-read-input" type="text" placeholder="აფ-ფელ" />
             </div>
 
             <div class="field">
@@ -643,7 +679,7 @@
       settings: "wg_lexi_settings_v1"
     };
     const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
-    const DEFAULT_MODEL = "gemini-2.5-flash";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
     const POS_LIST = ["noun", "verb", "adjective", "adverb", "other"];
     const POS_LABEL = { noun: "noun", verb: "verb", adjective: "adj.", adverb: "adv.", other: "other" };
 
@@ -676,6 +712,8 @@
       "    ka: ONE natural Georgian equivalent (a single word or a short phrase, never a list, no commas, no German, no transliteration).",
       "    hint: a very short German clue (1-4 words) that tells the meanings apart, e.g. for \"Bank\": \"Sitzmöbel\" and \"Geldinstitut\".",
       "  Only include meanings you are sure about. Never invent a Georgian word; a correct shorter list is better than a long wrong one.",
+      "- ipa: the standard German pronunciation of the lemma in IPA, in square brackets, e.g. \"[ˈapfl̩]\". Nouns: singular without article. Use \"\" if unsure.",
+      "- ka_read: how a Georgian speaker should read the lemma aloud, written in Georgian letters, syllables separated by hyphens, e.g. \"აფ-ფელ\". Approximate German sounds that do not exist in Georgian (ö, ü, ch, final -r) as closely as possible. Use \"\" if unsure.",
       "- example: one simple, natural German sentence (level A2-B1) using the lemma in its most common meaning.",
       "- example_ka: its accurate Georgian translation.",
       "- note: a short learning tip in English with German forms where useful. Nouns: plural rule (e.g. \"Umlaut + -er\"). Irregular or separable verbs: Präteritum, Partizip II and haben/sein (e.g. \"ging, ist gegangen\"). Adjectives: Komparativ/Superlativ if irregular. Otherwise \"\".",
@@ -699,6 +737,8 @@
             required: ["ka"]
           }
         },
+        ipa: { type: "STRING" },
+        ka_read: { type: "STRING" },
         example: { type: "STRING" },
         example_ka: { type: "STRING" },
         note: { type: "STRING" }
@@ -765,6 +805,8 @@
         de_plural: pos === "noun" ? String(w.de_plural || "") : "",
         meanings,
         ka_plural: pos === "noun" ? String(w.ka_plural || "") : "",
+        ipa: String(w.ipa || ""),
+        ka_read: String(w.ka_read || ""),
         example: String(w.example || ""),
         example_ka: String(w.example_ka || ""),
         note: String(w.note || ""),
@@ -776,8 +818,9 @@
     let library = load(KEYS.library, STARTER).map(migrate).filter((w) => w.de);
     save(KEYS.library, library);
     let cache = load(KEYS.cache, {});
-    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, ...load(KEYS.settings, {}) };
+    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, voice: "google", ...load(KEYS.settings, {}) };
     // An old proxy URL that points to Google itself can never work (wrong request format) -> drop it.
+    if (settings.model === "gemini-2.5-flash") { settings.model = DEFAULT_MODEL; save(KEYS.settings, settings); }  // retired model
     if (/googleapis\.com/i.test(settings.proxyUrl || "")) { settings.proxyUrl = ""; save(KEYS.settings, settings); }
 
     let selectedArticle = "";
@@ -832,19 +875,83 @@
       });
     });
 
+    /* ---------- audio (browser text-to-speech, no key needed) ---------- */
+    let deVoice = null;
+    const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+    function pickVoice() {
+      if (!canSpeak) return;
+      const vs = speechSynthesis.getVoices();
+      deVoice = vs.find((v) => v.lang === "de-DE" && /google|natural|online/i.test(v.name))
+        || vs.find((v) => v.lang === "de-DE")
+        || vs.find((v) => v.lang.toLowerCase().startsWith("de"))
+        || null;
+    }
+    if (canSpeak) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+
+    let curAudio = null;
+    function stopAudio() {
+      if (curAudio) { try { curAudio.pause(); } catch { /* ignore */ } curAudio = null; }
+      if (canSpeak) speechSynthesis.cancel();
+    }
+
+    function browserSpeak(t, slow) {
+      if (!canSpeak) { setStatus("This browser can't play audio.", "warn"); return; }
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = "de-DE";
+      if (deVoice) u.voice = deVoice;
+      u.rate = slow ? 0.7 : 0.9;
+      speechSynthesis.speak(u);
+      if (!deVoice && speechSynthesis.getVoices().length) {
+        setStatus("No German voice found on this device. Install one in your system language settings.", "warn");
+      }
+    }
+
+    // Google Translate voice (unofficial public audio URL). Falls back to the browser voice if it fails.
+    function googleSpeak(t, slow) {
+      const a = new Audio();
+      a.referrerPolicy = "no-referrer";
+      a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(t)}${slow ? "&ttsspeed=0.3" : ""}`;
+      curAudio = a;
+      a.addEventListener("error", () => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
+    }
+
+    function speak(text, slow = false) {
+      const t = String(text || "").trim().slice(0, 190);
+      if (!t) return;
+      stopAudio();
+      if (settings.voice === "browser") browserSpeak(t, slow);
+      else googleSpeak(t, slow);
+    }
+
+    // any 🔊 button with data-speak (cards, exercises); double click = slow
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest(".speak");
+      if (b) speak(b.dataset.speak, e.detail >= 2);
+    });
+
+    $("speak-btn").addEventListener("click", (e) => {
+      const word = $("de-input").value.trim();
+      const art = $("pos-select").value === "noun" ? selectedArticle : "";
+      speak(`${art} ${normSg(word)}`.trim(), e.detail >= 2);
+    });
+
     /* ---------- settings ---------- */
     function hydrateSettings() {
       $("proxy-url-input").value = settings.proxyUrl || "";
       $("api-key-input").value = settings.apiKey || "";
       $("model-input").value = settings.model || DEFAULT_MODEL;
       $("auto-toggle").checked = settings.autoTranslate !== false;
+      $("voice-select").value = settings.voice === "browser" ? "browser" : "google";
     }
     $("save-settings-btn").addEventListener("click", () => {
       settings = {
         ...settings,
         proxyUrl: $("proxy-url-input").value.trim(),
         apiKey: $("api-key-input").value.trim(),
-        model: $("model-input").value.trim() || DEFAULT_MODEL
+        model: $("model-input").value.trim() || DEFAULT_MODEL,
+        voice: $("voice-select").value
       };
       save(KEYS.settings, settings);
       setStatus("Settings saved.", "ok");
@@ -899,6 +1006,8 @@
         de_plural: pos === "noun" && !badPl(r.de_plural) ? String(r.de_plural).trim() : "",
         ka_plural: pos === "noun" && !badPl(r.ka_plural) ? String(r.ka_plural).trim() : "",
         meanings: meanings.slice(0, 8),
+        ipa: String(r.ipa || "").trim(),
+        ka_read: String(r.ka_read || "").trim(),
         example: String(r.example || "").trim(),
         example_ka: String(r.example_ka || "").trim(),
         note: String(r.note || "").trim()
@@ -997,6 +1106,8 @@
       if (can("plural")) $("de-pl-input").value = noun ? fmtPlural(res.de_plural, res.de) : "";
       if (can("kapl")) $("ka-pl-input").value = noun ? res.ka_plural : "";
       if (can("ka")) $("ka-input").value = res.meanings.map((m) => m.ka).join(", ");
+      if (can("ipa")) $("ipa-input").value = res.ipa || "";
+      if (can("kaRead")) $("ka-read-input").value = res.ka_read || "";
       if (can("example")) $("example-input").value = res.example;
       if (can("exka")) $("example-ka-input").value = res.example_ka;
       if (can("note")) $("note-input").value = res.note;
@@ -1056,7 +1167,7 @@
     });
 
     // remember which fields the user typed in himself
-    [["de-pl-input", "plural"], ["ka-pl-input", "kapl"], ["example-input", "example"],
+    [["de-pl-input", "plural"], ["ka-pl-input", "kapl"], ["ipa-input", "ipa"], ["ka-read-input", "kaRead"], ["example-input", "example"],
      ["example-ka-input", "exka"], ["note-input", "note"]].forEach(([id, key]) => {
       $(id).addEventListener("input", () => touched.add(key));
     });
@@ -1110,6 +1221,8 @@
         de_plural: noun && rawPl ? fmtPlural(rawPl, de) : "",
         meanings,
         ka_plural: noun ? ($("ka-pl-input").value.trim() || kaPluralFallback(kaList[0])) : "",
+        ipa: $("ipa-input").value.trim(),
+        ka_read: $("ka-read-input").value.trim(),
         example: $("example-input").value.trim(),
         example_ka: $("example-ka-input").value.trim(),
         note: $("note-input").value.trim()
@@ -1158,7 +1271,7 @@
         if (!w) return;
         resetForm();
         editingId = w.id;
-        ["pos", "article", "plural", "kapl", "ka", "example", "exka", "note"].forEach((k) => touched.add(k));
+        ["pos", "article", "plural", "kapl", "ka", "ipa", "kaRead", "example", "exka", "note"].forEach((k) => touched.add(k));
         $("de-input").value = w.de;
         $("pos-select").value = w.pos;
         applyPosUI();
@@ -1166,6 +1279,8 @@
         $("de-pl-input").value = w.de_plural || "";
         $("ka-input").value = kaText(w);
         $("ka-pl-input").value = w.ka_plural || "";
+        $("ipa-input").value = w.ipa || "";
+        $("ka-read-input").value = w.ka_read || "";
         $("example-input").value = w.example || "";
         $("example-ka-input").value = w.example_ka || "";
         $("note-input").value = w.note || "";
@@ -1258,12 +1373,15 @@
           ? `<ol class="mlist">${w.meanings.map((m) => `<li>${esc(m.ka)}${m.hint ? `<span class="hint">${esc(m.hint)}</span>` : ""}</li>`).join("")}</ol>`
           : `<span>${esc(w.meanings[0].ka)}${w.meanings[0].hint ? `<span class="hint">${esc(w.meanings[0].hint)}</span>` : ""}</span>`;
 
+        const spk = (t) => `<button type="button" class="speak" data-speak="${esc(t)}" title="Listen" aria-label="Listen">🔊</button>`;
+        const pronRow = w.ipa || w.ka_read
+          ? `<div class="meta-line"><span class="meta-key">გამოთქმა</span><span class="pron">${esc(w.ipa)}${w.ipa && w.ka_read ? " · " : ""}${w.ka_read ? `<b>${esc(w.ka_read)}</b>` : ""}</span></div>` : "";
         const plRow = w.pos === "noun" && w.de_plural
-          ? `<div class="meta-line"><span class="meta-key">Plural</span><span>${esc(w.de_plural)}</span></div>` : "";
+          ? `<div class="meta-line"><span class="meta-key">Plural</span><span>${esc(w.de_plural)} ${spk(w.de_plural)}</span></div>` : "";
         const kaPlRow = w.pos === "noun" && w.ka_plural
           ? `<div class="meta-line"><span class="meta-key">მრავლ.</span><span>${esc(w.ka_plural)}</span></div>` : "";
         const example = w.example
-          ? `<div class="example-quote">${esc(w.example)}${w.example_ka ? `<span class="ex-ka">${esc(w.example_ka)}</span>` : ""}</div>` : "";
+          ? `<div class="example-quote">${esc(w.example)} ${spk(w.example)}${w.example_ka ? `<span class="ex-ka">${esc(w.example_ka)}</span>` : ""}</div>` : "";
         const note = w.note ? `<div class="note-line">💡 ${esc(w.note)}</div>` : "";
 
         return `
@@ -1272,7 +1390,9 @@
               <div class="word-head">
                 ${badge}
                 <span class="word-title">${esc(w.de)}</span>
+                ${spk(displayDe(w))}
               </div>
+              ${pronRow}
               ${plRow}
               <div class="meta-line"><span class="meta-key">ქართული</span>${meaningsHtml}</div>
               ${kaPlRow}
@@ -1330,7 +1450,7 @@
         const others = shuffle([...new Set(library.flatMap((x) => x.meanings.map((m) => m.ka)))].filter((k) => !accept.has(k))).slice(0, 3);
         if (!others.length) return noPool("Add at least two different words for this exercise.");
         currentQ = { mode, answer: correct, accept, options: shuffle([correct, ...others]) };
-        $("quiz-prompt").innerHTML = `<div class="word-title">${esc(displayDe(w))}</div><div style="color:var(--muted);">${esc(POS_LABEL[w.pos] || "")}</div>`;
+        $("quiz-prompt").innerHTML = `<div class="word-head"><span class="word-title">${esc(displayDe(w))}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}" title="Listen">🔊</button></div><div style="color:var(--muted);">${esc(POS_LABEL[w.pos] || "")}${w.ka_read ? ` · ${esc(w.ka_read)}` : ""}</div>`;
         renderOptions();
         return;
       }
@@ -1340,7 +1460,7 @@
         if (!pool.length) return noPool("Add some nouns with a plural first.");
         const w = pick(pool);
         currentQ = { mode, answer: w.de_plural };
-        $("quiz-prompt").innerHTML = `<div class="word-title">${esc(displayDe(w))}</div><div style="color:var(--muted);">${esc(w.meanings[0].ka)}</div>`;
+        $("quiz-prompt").innerHTML = `<div class="word-head"><span class="word-title">${esc(displayDe(w))}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}" title="Listen">🔊</button></div><div style="color:var(--muted);">${esc(w.meanings[0].ka)}</div>`;
         $("quiz-input-area").innerHTML = `<div class="field"><input id="q-input" type="text" placeholder="die ..." autocomplete="off" /></div>`;
         return;
       }
