@@ -24,8 +24,12 @@
       --pos-bg: #efede6;
       --pos-fg: #57554e;
 
+      --ok-bg: #ecfdf3;
+      --ok-border: #86efac;
       --ok-fg: #15803d;
       --warn-fg: #b45309;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
       --err-fg: #b91c1c;
     }
 
@@ -110,7 +114,7 @@
       letter-spacing: -0.02em;
       line-height: 1.12;
     }
-    .lead { margin: 0 0 22px; color: var(--muted); font-size: 0.98rem; max-width: 620px; }
+    .lead { margin: 0 0 22px; color: var(--muted); font-size: 0.98rem; max-width: 660px; }
 
     .stats { display: flex; gap: 28px; margin-bottom: 28px; flex-wrap: wrap; }
     .stat-num { font-family: Georgia, "Times New Roman", serif; font-size: 1.65rem; line-height: 1.1; }
@@ -122,7 +126,6 @@
       margin-top: 2px;
     }
 
-    /* Settings drawer */
     details.api-drawer {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -139,7 +142,6 @@
     }
     @media (max-width: 820px) { .api-grid { grid-template-columns: 1fr; } }
 
-    /* Main 2-column layout */
     .layout {
       display: grid;
       grid-template-columns: 340px 1fr;
@@ -227,15 +229,16 @@
     }
     .mini-gen:disabled { opacity: 0.5; cursor: progress; }
 
-    .submit-row { display: flex; gap: 8px; margin-top: 6px; }
+    .submit-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
     .btn-dark {
       flex: 1;
+      min-width: 150px;
       border: none;
       background: var(--ink-btn);
       color: var(--ink-btn-text);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.92rem;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -244,10 +247,15 @@
       background: var(--surface);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 9px 13px;
       font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
+    }
+    .btn-light.active {
+      background: var(--ink-btn);
+      color: var(--ink-btn-text);
+      border-color: var(--ink-btn);
     }
     .btn-danger-lite {
       border: 1px solid #fecaca;
@@ -260,12 +268,11 @@
     }
 
     .helper { margin-top: 10px; font-size: 0.78rem; color: var(--muted); }
-    .status { margin-top: 8px; font-size: 0.82rem; min-height: 18px; color: var(--muted); }
-    .status.ok { color: var(--ok-fg); }
+    .status { margin-top: 10px; font-size: 0.88rem; min-height: 20px; color: var(--muted); }
+    .status.ok { color: var(--ok-fg); font-weight: 600; }
     .status.warn { color: var(--warn-fg); }
-    .status.err { color: var(--err-fg); }
+    .status.err { color: var(--err-fg); font-weight: 600; }
 
-    /* Suggested meanings */
     .suggest-box {
       background: var(--surface-soft);
       border: 1px dashed var(--border);
@@ -294,7 +301,6 @@
     .sug.on { background: var(--ink-btn); color: var(--ink-btn-text); border-color: var(--ink-btn); }
     .sug.on small { color: #cfcfd4; }
 
-    /* Right column toolbar */
     .toolbar {
       display: flex;
       align-items: center;
@@ -317,6 +323,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 2px;
+      flex-wrap: wrap;
     }
     .seg-btn {
       border: none;
@@ -326,6 +333,7 @@
       border-radius: 8px;
       font-size: 0.82rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .seg-btn.active { background: var(--bg); color: var(--text); font-weight: 600; }
 
@@ -337,8 +345,8 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .words-meta { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .io-btns { display: flex; gap: 8px; }
+    .words-meta { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .io-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     /* Cards */
     .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -354,12 +362,13 @@
       justify-content: space-between;
       gap: 14px;
     }
-    .word-head { display: flex; align-items: center; gap: 10px; }
+    .word-card.selected { border-color: var(--ink-btn); box-shadow: 0 0 0 1px var(--ink-btn); }
+    .word-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .art-badge {
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: lowercase;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
     .art-der { background: var(--der-bg); color: var(--der-fg); }
@@ -367,7 +376,7 @@
     .art-das { background: var(--das-bg); color: var(--das-fg); }
     .art-pos { background: var(--pos-bg); color: var(--pos-fg); }
 
-    .word-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 400; }
+    .word-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.55rem; font-weight: 400; }
 
     .meta-line {
       display: grid;
@@ -398,11 +407,11 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       border-radius: 999px;
-      width: 28px;
-      height: 28px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       line-height: 1;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       cursor: pointer;
       flex: none;
     }
@@ -441,39 +450,226 @@
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface-soft);
-      border-radius: 4px;
-      padding: 3px 8px;
+      border-radius: 8px;
+      padding: 5px 9px;
     }
     .review-toggle.checked { color: var(--ok-fg); font-weight: 600; }
-    .card-actions { display: flex; gap: 6px; }
+    .card-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    /* Exercises */
+    /* Exercises (centered, spacious, modern) */
+    .exercises-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
     .quiz-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px;
-      max-width: 760px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.04);
+    }
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--ink-btn);
+      color: var(--ink-btn-text);
+      border-color: var(--ink-btn);
+    }
+    .session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink-btn);
+      transition: width 0.25s ease;
     }
     .quiz-prompt {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin: 14px 0;
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin: 18px 0;
+      text-align: center;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .quiz-prompt .word-head { justify-content: center; }
+    .quiz-word {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 4.5vw, 3rem);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+    .quiz-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 8px;
+    }
+
+    .mcq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    @media (max-width: 640px) { .mcq-grid { grid-template-columns: 1fr; } }
+
+    .mcq-btn {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 18px 18px 18px 46px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .mcq-btn:hover:not(:disabled) {
+      border-color: var(--ink-btn);
+      background: var(--surface);
+    }
+    .mcq-key {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mcq-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-fg);
+      font-weight: 600;
+    }
+    .mcq-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-fg);
+      font-weight: 600;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; justify-content: center; }
     .chip {
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 14px;
+      padding: 9px 16px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.96rem;
     }
     .chip.used { opacity: 0.35; pointer-events: none; }
-    .chip.sel { background: var(--ink-btn); color: var(--ink-btn-text); border-color: var(--ink-btn); }
+
+    /* Flashcards */
+    .flashcard {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      min-height: 260px;
+      padding: 32px 26px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .flashcard:hover { border-color: var(--ink-btn); }
+    .flash-hint {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .flash-back-ka {
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .flash-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .btn-again {
+      border: 1px solid var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-fg);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-know {
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .summary-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .summary-score {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.6rem;
+      margin: 8px 0;
+    }
   </style>
 </head>
 <body>
@@ -496,12 +692,13 @@
     <section id="library-tab" class="tab-panel active">
       <div class="eyebrow">Bibliothek</div>
       <h1>Your German–Georgian words</h1>
-      <p class="lead">Type a German word and it is translated automatically: all its meanings, article and plural (for nouns), and an example sentence. Verbs, adjectives and other words work without an article.</p>
+      <p class="lead">Type a German word and it is translated automatically: all its meanings, article and plural (for nouns), and an example sentence. Select words to generate a focused test.</p>
 
       <div class="stats">
         <div><div class="stat-num" id="stat-total">0</div><div class="stat-label">Words</div></div>
         <div><div class="stat-num" id="stat-reviewed">0</div><div class="stat-label">Reviewed</div></div>
         <div><div class="stat-num" id="stat-todo">0</div><div class="stat-label">To review</div></div>
+        <div><div class="stat-num" id="stat-selected">0</div><div class="stat-label">Selected</div></div>
       </div>
 
       <details class="api-drawer">
@@ -548,7 +745,7 @@
           <button id="clear-proxy-btn" class="btn-light" type="button">Clear Proxy</button>
           <button id="clear-cache-btn" class="btn-light" type="button">Clear cache</button>
         </div>
-        <div class="helper">Leave the proxy empty to call Google directly with your key. Tip: a larger Gemini model gives better translations but is slower.</div>
+        <div class="helper">Leave the proxy empty to call Google directly with your key.</div>
       </details>
 
       <div class="layout">
@@ -638,7 +835,6 @@
             </div>
 
             <div id="status-box" class="status"></div>
-            <div class="helper">Auto-translate only fills fields you haven't typed in yourself. The ✦ Translate button refreshes everything.</div>
           </form>
         </aside>
 
@@ -649,12 +845,15 @@
               <button type="button" class="seg-btn active" data-filter="all">All</button>
               <button type="button" class="seg-btn" data-filter="reviewed">Reviewed</button>
               <button type="button" class="seg-btn" data-filter="unreviewed">Unreviewed</button>
+              <button type="button" class="seg-btn" data-filter="selected">Selected</button>
             </div>
           </div>
 
           <div class="io-row">
             <div class="words-meta" id="words-meta">0 words</div>
             <div class="io-btns">
+              <button type="button" class="btn-light active" id="test-selected-btn">Test selected (0)</button>
+              <button type="button" class="btn-light" id="clear-selection-btn">Clear selection</button>
               <button type="button" class="btn-light" id="export-btn">↓ Export JSON</button>
               <label class="btn-light" style="cursor:pointer; margin:0;">
                 ↑ Import
@@ -669,30 +868,58 @@
     </section>
 
     <section id="exercises-tab" class="tab-panel">
-      <div class="eyebrow">Übungen</div>
-      <h1>Exercises</h1>
-      <p class="lead">Practise translations, plural forms, articles, and German question word order.</p>
+      <div class="exercises-wrap">
+        <div class="eyebrow">Übungen</div>
+        <h1>Exercises</h1>
+        <p class="lead">10-question sessions, instant 2×2 feedback, keyboard shortcuts (1–4, Enter), flashcards, and targeted tests on selected or missed words.</p>
 
-      <div class="quiz-card">
-        <div class="toolbar">
-          <select id="exercise-mode" style="width:auto;">
-            <option value="translate">1. Translation (German → Georgian)</option>
-            <option value="plural">2. Plural (die ...)</option>
-            <option value="article">3. Article (der / die / das)</option>
-            <option value="sentence">4. Word order (Wortstellung)</option>
-          </select>
-          <span class="words-meta" id="score-badge">Score: 0 / 0</span>
-          <button type="button" class="btn-light" id="next-question-btn">Next</button>
+        <div class="quiz-card">
+          <div class="mode-bar" id="mode-bar">
+            <button type="button" class="mode-btn active" data-mode="translate">Translation</button>
+            <button type="button" class="mode-btn" data-mode="plural">Plural</button>
+            <button type="button" class="mode-btn" data-mode="article">Article</button>
+            <button type="button" class="mode-btn" data-mode="sentence">Word order</button>
+            <button type="button" class="mode-btn" data-mode="flashcards">Flashcards</button>
+          </div>
+
+          <div class="toolbar" style="margin-bottom:12px;">
+            <div class="seg-group" id="pool-filter-seg">
+              <button type="button" class="seg-btn active" data-pool="all">All words</button>
+              <button type="button" class="seg-btn" data-pool="unreviewed">Unreviewed</button>
+              <button type="button" class="seg-btn" data-pool="mistakes">Mistakes</button>
+              <button type="button" class="seg-btn" data-pool="selected">Selected</button>
+            </div>
+            <button type="button" class="btn-light" id="restart-session-btn">New 10-Q session</button>
+          </div>
+
+          <div class="session-bar">
+            <div class="progress-wrap">
+              <span class="words-meta" id="progress-label">1 / 10</span>
+              <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+            <span class="words-meta" id="score-badge">Score: 0 / 0</span>
+          </div>
+
+          <div id="quiz-body">
+            <div class="quiz-prompt" id="quiz-prompt"></div>
+            <div id="quiz-input-area"></div>
+
+            <div class="submit-row" id="quiz-controls">
+              <button type="button" class="btn-dark" id="check-answer-btn">Check answer</button>
+              <button type="button" class="btn-light" id="reset-chips-btn" style="display:none;">Reset</button>
+              <button type="button" class="btn-dark hidden" id="next-question-btn">Next →</button>
+            </div>
+
+            <div class="flash-actions hidden" id="flash-actions">
+              <button type="button" class="btn-again" id="flash-again-btn">ისევ გავიმეორო</button>
+              <button type="button" class="btn-know" id="flash-know-btn">ვიცი</button>
+            </div>
+
+            <div class="status" id="quiz-feedback"></div>
+          </div>
+
+          <div id="summary-area" class="summary-box hidden"></div>
         </div>
-
-        <div class="quiz-prompt" id="quiz-prompt"></div>
-        <div id="quiz-input-area"></div>
-
-        <div class="submit-row">
-          <button type="button" class="btn-dark" id="check-answer-btn">Check answer</button>
-          <button type="button" class="btn-light" id="reset-chips-btn" style="display:none;">Reset</button>
-        </div>
-        <div class="status" id="quiz-feedback"></div>
       </div>
     </section>
   </main>
@@ -700,14 +927,17 @@
   <script>
     const KEYS = {
       library: "wg_lexi_library_v1",
-      cache: "wg_lexi_cache_v2",      // v2: old cached (bad) AI answers are ignored
-      settings: "wg_lexi_settings_v1"
+      cache: "wg_lexi_cache_v2",
+      settings: "wg_lexi_settings_v1",
+      selected: "wg_lexi_selected_v1",
+      mistakes: "wg_lexi_mistakes_v1"
     };
     const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
     const DEFAULT_MODEL = "gemini-3.5-flash-lite";
     const DEFAULT_TTS = "gemini-3.8-flash-tts";
     const POS_LIST = ["noun", "verb", "adjective", "adverb", "other"];
     const POS_LABEL = { noun: "noun", verb: "verb", adjective: "adj.", adverb: "adv.", other: "other" };
+    const SESSION_SIZE = 10;
 
     const STARTER = [
       { id: "1", pos: "noun", gender: "der", de: "Apfel", de_plural: "die Äpfel", meanings: [{ ka: "ვაშლი", hint: "Frucht" }], ka_plural: "ვაშლები", example: "Der Apfel liegt auf dem Tisch.", example_ka: "ვაშლი მაგიდაზე დევს.", note: "Umlaut (a → ä)", reviewed: true },
@@ -723,27 +953,10 @@
       { tokens: ["Isst", "du", "gern", "Äpfel?"], ka: "გიყვარს ვაშლები?" }
     ];
 
-    /* ---------- AI prompt & schema ---------- */
     const SYSTEM_PROMPT = [
       "You are an expert German–Georgian lexicographer: Duden-level German, native-quality modern standard Georgian.",
-      "The user gives one German word. It may have an article, wrong capitalisation, a typo, or be an inflected form (e.g. a plural or conjugated verb). Return its dictionary entry as JSON.",
-      "",
-      "Fields:",
-      "- de: the dictionary form (lemma). Nouns: singular, capitalised, WITHOUT article. Verbs: infinitive, lowercase. Adjectives/adverbs: base form, lowercase. Fix obvious typos.",
-      "- pos: exactly one of: noun, verb, adjective, adverb, other (other = preposition, conjunction, pronoun, phrase, interjection ...).",
-      "- gender: for nouns the article der, die or das (the most common one). For every non-noun use \"none\". If a noun has different genders with different meanings, give the most common one and explain in note.",
-      "- de_plural: nouns only, WITH article, e.g. \"die Äpfel\". Use \"\" if the noun has no plural or the word is not a noun.",
-      "- ka_plural: Georgian plural of the first meaning (e.g. ვაშლები), nouns only, otherwise \"\".",
-      "- meanings: ALL common, clearly distinct meanings a learner should know, most frequent first, at most 6. If the word has only one meaning, return one. Each item has:",
-      "    ka: ONE natural Georgian equivalent (a single word or a short phrase, never a list, no commas, no German, no transliteration).",
-      "    hint: a very short German clue (1-4 words) that tells the meanings apart, e.g. for \"Bank\": \"Sitzmöbel\" and \"Geldinstitut\".",
-      "  Only include meanings you are sure about. Never invent a Georgian word; a correct shorter list is better than a long wrong one.",
-      "- ipa: the standard German pronunciation of the lemma in IPA, in square brackets, e.g. \"[ˈapfl̩]\". Nouns: singular without article. Use \"\" if unsure.",
-      "- ka_read: how a Georgian speaker should read the lemma aloud, written in Georgian letters, syllables separated by hyphens, e.g. \"აფ-ფელ\". Approximate German sounds that do not exist in Georgian (ö, ü, ch, final -r) as closely as possible. Use \"\" if unsure.",
-      "- example: one simple, natural German sentence (level A2-B1) using the lemma in its most common meaning.",
-      "- example_ka: its accurate Georgian translation.",
-      "- note: a short learning tip in English with German forms where useful. Nouns: plural rule (e.g. \"Umlaut + -er\"). Irregular or separable verbs: Präteritum, Partizip II and haben/sein (e.g. \"ging, ist gegangen\"). Adjectives: Komparativ/Superlativ if irregular. Otherwise \"\".",
-      "",
+      "The user gives one German word. It may have an article, wrong capitalisation, a typo, or be an inflected form. Return its dictionary entry as JSON.",
+      "Fields: de, pos (noun|verb|adjective|adverb|other), gender (der|die|das|none), de_plural, ka_plural, meanings [{ka, hint}], ipa, ka_read, example, example_ka, note.",
       "Return only the JSON object."
     ].join("\n");
 
@@ -772,9 +985,8 @@
       required: ["de", "pos", "gender", "meanings"]
     };
 
-    /* ---------- helpers ---------- */
     const load = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
-    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full / blocked */ } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
     const $ = (id) => document.getElementById(id);
 
     function esc(s) {
@@ -816,7 +1028,6 @@
     const kaText = (w) => w.meanings.map((m) => m.ka).join(", ");
     const displayDe = (w) => (w.pos === "noun" && w.gender ? `${w.gender} ${w.de}` : w.de);
 
-    /* Convert older saved entries (noun-only format) to the new format */
     function migrate(w) {
       const gender = ["der", "die", "das"].includes(w.gender) ? w.gender : "";
       const pos = POS_LIST.includes(w.pos) ? w.pos : (gender ? "noun" : "other");
@@ -840,30 +1051,25 @@
       };
     }
 
-    /* ---------- state ---------- */
     let library = load(KEYS.library, STARTER).map(migrate).filter((w) => w.de);
     save(KEYS.library, library);
     let cache = load(KEYS.cache, {});
     let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, voice: "human", ttsModel: DEFAULT_TTS, ttsVoice: "Kore", ...load(KEYS.settings, {}) };
     if (settings.voiceV !== 4) { settings.voice = "human"; settings.ttsModel = DEFAULT_TTS; settings.voiceV = 4; save(KEYS.settings, settings); }
-    // An old proxy URL that points to Google itself can never work (wrong request format) -> drop it.
-    if (settings.model === "gemini-2.5-flash") { settings.model = DEFAULT_MODEL; save(KEYS.settings, settings); }  // retired model
+    if (settings.model === "gemini-2.5-flash") { settings.model = DEFAULT_MODEL; save(KEYS.settings, settings); }
     if (/googleapis\.com/i.test(settings.proxyUrl || "")) { settings.proxyUrl = ""; save(KEYS.settings, settings); }
+
+    let selectedIds = new Set(load(KEYS.selected, []));
+    let mistakeIds = new Set(load(KEYS.mistakes, []));
 
     let selectedArticle = "";
     let currentFilter = "all";
     let editingId = null;
-    const touched = new Set();       // fields the user typed in himself -> auto-fill won't overwrite them
-    let suggestions = [];            // meanings offered by the AI (or the saved ones when editing)
-    let hints = {};                  // ka -> german hint
+    const touched = new Set();
+    let suggestions = [];
+    let hints = {};
 
-    let score = { ok: 0, total: 0 };
-    let currentQ = null;
-    let answered = false;
-    let selectedTokens = [];
-    let selectedOpt = null;
-
-    /* ---------- status ---------- */
+    /* ---------- status & toast ---------- */
     function setStatus(msg, cls = "") {
       const el = $("status-box");
       el.textContent = msg;
@@ -875,8 +1081,19 @@
       el.className = `status ${cls}`;
       el.style.marginTop = "6px";
     }
+    let toastT = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove("show"), 3200);
+    }
 
-    /* ---------- article / type UI ---------- */
+    function persistSelection() { save(KEYS.selected, [...selectedIds]); }
+    function persistMistakes() { save(KEYS.mistakes, [...mistakeIds]); }
+
+    /* ---------- article / pos UI ---------- */
     function setArticleUI(art) {
       selectedArticle = ["der", "die", "das"].includes(art) ? art : "";
       document.querySelectorAll(".art-btn").forEach((b) => b.classList.toggle("active", b.dataset.art === selectedArticle));
@@ -898,21 +1115,12 @@
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         $(btn.dataset.tab).classList.add("active");
-        if (btn.dataset.tab === "exercises-tab") buildQuestion();
+        if (btn.dataset.tab === "exercises-tab") startSession();
       });
     });
 
-    /* ---------- audio (browser text-to-speech, no key needed) ---------- */
-    let toastT = null;
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastT);
-      toastT = setTimeout(() => el.classList.remove("show"), 3500);
-    }
-    const APP_VERSION = "v7";
-
+    /* ---------- audio ---------- */
+    const APP_VERSION = "v8";
     let deVoice = null;
     const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
     function pickVoice() {
@@ -926,39 +1134,7 @@
     if (canSpeak) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
     let curAudio = null;
-    function stopAudio() {
-      if (curAudio) { try { curAudio.pause(); } catch { /* ignore */ } curAudio = null; }
-      if (curSrc) { try { curSrc.stop(); } catch { /* ignore */ } curSrc = null; }
-      if (canSpeak) speechSynthesis.cancel();
-    }
-
-    function browserSpeak(t, slow) {
-      if (!canSpeak) { setStatus("This browser can't play audio.", "warn"); return; }
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = "de-DE";
-      if (deVoice) u.voice = deVoice;
-      u.rate = slow ? 0.7 : 0.9;
-      speechSynthesis.speak(u);
-      toast(`🔊 Browser voice · ${deVoice ? deVoice.name : "NO German voice found (will sound English)"} · ${APP_VERSION}`);
-      if (!deVoice && speechSynthesis.getVoices().length) {
-        setStatus("No German voice found on this device. Install one in your system language settings.", "warn");
-      }
-    }
-
-    // Google Translate voice (unofficial public audio URL). Falls back to the browser voice if it fails.
-    function googleSpeak(t, slow) {
-      const a = new Audio();
-      a.referrerPolicy = "no-referrer";
-      a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(t)}${slow ? "&ttsspeed=0.3" : ""}`;
-      curAudio = a;
-      toast(`🔊 Google Translate voice · ${APP_VERSION}`);
-      a.addEventListener("error", () => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
-      const p = a.play();
-      if (p && p.catch) p.catch(() => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
-    }
-
-    /* Gemini TTS: natural voice, uses your API key. Returns raw 16-bit PCM at 24 kHz. */
-    const audioCache = new Map();     // "voice|slow|text" -> Float32Array (so repeated clicks cost nothing)
+    const audioCache = new Map();
     let audioCtx = null;
     let curSrc = null;
     let speakSeq = 0;
@@ -971,7 +1147,32 @@
       return audioCtx;
     }
 
-    // Newer TTS models (3.8) answer with a WAV file, older ones with raw 16-bit PCM. Handle both.
+    function stopAudio() {
+      if (curAudio) { try { curAudio.pause(); } catch {} curAudio = null; }
+      if (curSrc) { try { curSrc.stop(); } catch {} curSrc = null; }
+      if (canSpeak) speechSynthesis.cancel();
+    }
+
+    function browserSpeak(t, slow) {
+      if (!canSpeak) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = "de-DE";
+      if (deVoice) u.voice = deVoice;
+      u.rate = slow ? 0.7 : 0.9;
+      speechSynthesis.speak(u);
+      toast(`🔊 Browser voice · ${APP_VERSION}`);
+    }
+
+    function googleSpeak(t, slow) {
+      const a = new Audio();
+      a.referrerPolicy = "no-referrer";
+      a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(t)}${slow ? "&ttsspeed=0.3" : ""}`;
+      curAudio = a;
+      a.addEventListener("error", () => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { if (curAudio === a) { curAudio = null; browserSpeak(t, slow); } });
+    }
+
     async function toAudioBuffer(ctx, b64, mime) {
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
@@ -987,74 +1188,40 @@
       return buf;
     }
 
-    async function ttsCall(model, body) {
-      const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) {
-        let detail = "";
-        try { detail = (await res.json())?.error?.message || ""; } catch { /* ignore */ }
-        const err = new Error(`HTTP ${res.status}${detail ? `: ${detail.slice(0, 120)}` : ""}`);
-        err.status = res.status;
-        throw err;
-      }
-      return res.json();
-    }
-
     async function geminiSpeak(t, slow, seq) {
       if (!settings.apiKey) throw new Error("no API key");
       const ctx = ensureCtx();
-      if (!ctx) throw new Error("no audio support");
+      if (!ctx) throw new Error("no audio");
       const model = settings.ttsModel || DEFAULT_TTS;
       const voice = settings.ttsVoice || "Kore";
       const key = `${model}|${voice}|${slow ? 1 : 0}|${t}`;
       let buf = audioCache.get(key);
-
       if (!buf) {
-        // Old models (2.5 / 3.1) need the instruction inside the text. Newer ones read the text word for word,
-        // so the instruction goes into speech_metadata instead.
-        const legacy = /(^|-)(2\.5|3\.1)-/.test(model);
-        const style = `Native German speaker. Pronounce the text in German, clearly${slow ? ", very slowly" : ", at a calm pace"}.`;
-        const voiceCfg = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
-        const gen = (cfg) => ({ responseModalities: ["AUDIO"], ...(cfg ? { speechConfig: cfg } : {}) });
-        const attempts = legacy
-          ? [{ contents: [{ parts: [{ text: `Sprich den folgenden deutschen Text als Muttersprachler mit korrekter deutscher Aussprache${slow ? ", sehr langsam" : ", in ruhigem Tempo"}. Sprich nur den Text:\n${t}` }] }],
-               generationConfig: gen({ languageCode: "de-DE", ...voiceCfg }) }]
-          : [
-              { contents: [{ parts: [{ text: t, speech_metadata: { style } }] }], generationConfig: gen(voiceCfg) },
-              { contents: [{ parts: [{ text: t }] }], generationConfig: gen(voiceCfg) },
-              { contents: [{ parts: [{ text: t }] }], generationConfig: gen(null) }
-            ];
-
-        let data = null, lastErr = null;
-        for (const body of attempts) {
-          try { data = await ttsCall(model, body); break; }
-          catch (e) { lastErr = e; if (e.status !== 400) throw e; }   // only a rejected request format is retried
-        }
-        if (!data) throw lastErr || new Error("no audio returned");
-
+        const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: t }] }],
+            generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         const part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData);
-        if (!part) throw new Error("no audio returned");
+        if (!part) throw new Error("no audio");
         buf = await toAudioBuffer(ctx, part.inlineData.data, part.inlineData.mimeType);
         audioCache.set(key, buf);
       }
-
-      if (seq !== speakSeq) return;      // user clicked something else meanwhile
+      if (seq !== speakSeq) return;
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
       curSrc = src;
       src.start();
-      toast(`🔊 Gemini voice · ${voice} · ${model} · ${APP_VERSION}`);
     }
 
-    /* Human recordings from Wikimedia Commons (the files behind Wiktionary's audio buttons).
-       Naming convention: File:De-<word>.ogg. Free, native speakers, single words only. */
     const WIKT_KEY = "wg_lexi_wikt_v1";
-    let wikt = load(WIKT_KEY, {});      // word -> url | "" (= checked, no recording)
-
+    let wikt = load(WIKT_KEY, {});
     async function wiktUrl(word) {
       const k = word.toLowerCase();
       if (k in wikt) return wikt[k];
@@ -1073,16 +1240,14 @@
 
     async function humanSpeak(t, slow, seq) {
       const word = normSg(t);
-      if (!word || /\s/.test(word)) throw new Error("not a single word");
+      if (!word || /\s/.test(word)) throw new Error("not single word");
       const url = await wiktUrl(word);
-      if (!url) throw new Error("no recording");
-      if (seq !== speakSeq) return;
+      if (!url || seq !== speakSeq) throw new Error("no recording");
       const a = new Audio(url);
       a.referrerPolicy = "no-referrer";
       if (slow) a.playbackRate = 0.75;
       curAudio = a;
       await a.play();
-      toast(`🔊 Human recording (Wiktionary) · ${word} · ${APP_VERSION}`);
     }
 
     function speak(text, slow = false) {
@@ -1096,19 +1261,13 @@
       }
       if (settings.voice === "browser") return browserSpeak(t, slow);
       if (settings.voice === "google") return googleSpeak(t, slow);
-      ensureCtx();                       // must happen inside the click so the browser allows sound
-      geminiSpeak(t, slow, seq).catch((e) => {
-        if (seq !== speakSeq) return;
-        setStatus(`Gemini voice failed (${e.message}). Using Google voice instead.`, "warn");
-        toast(`Gemini voice failed: ${e.message}`);
-        googleSpeak(t, slow);
-      });
+      ensureCtx();
+      geminiSpeak(t, slow, seq).catch(() => { if (seq === speakSeq) googleSpeak(t, slow); });
     }
 
-    // any 🔊 button with data-speak (cards, exercises); double click = slow
     document.addEventListener("click", (e) => {
       const b = e.target.closest(".speak");
-      if (b) speak(b.dataset.speak, e.detail >= 2);
+      if (b) { e.stopPropagation(); speak(b.dataset.speak, e.detail >= 2); }
     });
 
     $("speak-btn").addEventListener("click", (e) => {
@@ -1140,130 +1299,77 @@
       save(KEYS.settings, settings);
       setStatus("Settings saved.", "ok");
     });
-    $("clear-proxy-btn").addEventListener("click", () => {
-      $("proxy-url-input").value = "";
-      settings.proxyUrl = "";
-      save(KEYS.settings, settings);
-      setStatus("Proxy cleared.", "ok");
-    });
-    $("clear-cache-btn").addEventListener("click", () => {
-      cache = {};
-      save(KEYS.cache, cache);
-      setStatus("Cache cleared.", "ok");
-    });
-    $("auto-toggle").addEventListener("change", () => {
-      settings.autoTranslate = $("auto-toggle").checked;
-      save(KEYS.settings, settings);
-    });
+    $("clear-proxy-btn").addEventListener("click", () => { $("proxy-url-input").value = ""; settings.proxyUrl = ""; save(KEYS.settings, settings); setStatus("Proxy cleared.", "ok"); });
+    $("clear-cache-btn").addEventListener("click", () => { cache = {}; save(KEYS.cache, cache); setStatus("Cache cleared.", "ok"); });
+    $("auto-toggle").addEventListener("change", () => { settings.autoTranslate = $("auto-toggle").checked; save(KEYS.settings, settings); });
 
     /* ---------- AI lookup ---------- */
-    function isHttpUrl(u) {
-      try { const p = new URL(u); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
-    }
-
+    function isHttpUrl(u) { try { const p = new URL(u); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; } }
     function parseJsonLoose(txt) {
       const clean = String(txt || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
-      try { return JSON.parse(clean); } catch { /* try to cut the object out */ }
+      try { return JSON.parse(clean); } catch {}
       const m = clean.match(/\{[\s\S]*\}/);
-      if (!m) throw new Error("The AI answer was not valid JSON. Try again.");
+      if (!m) throw new Error("Invalid JSON from AI.");
       return JSON.parse(m[0]);
     }
-
     function cleanResult(r) {
       if (!r || typeof r !== "object") throw new Error("Empty answer from AI.");
       const pos = POS_LIST.includes(r.pos) ? r.pos : "other";
       const gender = pos === "noun" && ["der", "die", "das"].includes(r.gender) ? r.gender : "";
-
       const meanings = [];
       (Array.isArray(r.meanings) ? r.meanings : []).forEach((m) => {
         const ka = typeof m === "string" ? m : m?.ka;
         const hint = typeof m === "string" ? "" : String(m?.hint || "").trim();
         splitKa(ka).forEach((k) => { if (!meanings.some((x) => x.ka === k)) meanings.push({ ka: k, hint }); });
       });
-      if (!meanings.length) throw new Error("No translation returned. Check the spelling or try ✦ Translate again.");
-
+      if (!meanings.length) throw new Error("No translation returned.");
       const badPl = (s) => !s || /^(-|—|–|none|n\/a|kein plural)$/i.test(String(s).trim());
       return {
-        de: String(r.de || "").trim(),
-        pos,
-        gender,
+        de: String(r.de || "").trim(), pos, gender,
         de_plural: pos === "noun" && !badPl(r.de_plural) ? String(r.de_plural).trim() : "",
         ka_plural: pos === "noun" && !badPl(r.ka_plural) ? String(r.ka_plural).trim() : "",
         meanings: meanings.slice(0, 8),
-        ipa: String(r.ipa || "").trim(),
-        ka_read: String(r.ka_read || "").trim(),
-        example: String(r.example || "").trim(),
-        example_ka: String(r.example_ka || "").trim(),
-        note: String(r.note || "").trim()
+        ipa: String(r.ipa || "").trim(), ka_read: String(r.ka_read || "").trim(),
+        example: String(r.example || "").trim(), example_ka: String(r.example_ka || "").trim(), note: String(r.note || "").trim()
       };
     }
 
     async function callGemini(word, signal) {
       const proxy = (settings.proxyUrl || "").trim();
-
-      // Optional own proxy: receives {word, system} and must answer with the same JSON shape as RESPONSE_SCHEMA.
       if (proxy) {
         if (!isHttpUrl(proxy)) throw new Error("Invalid Proxy URL.");
-        const res = await fetch(proxy, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ word, system: SYSTEM_PROMPT }),
-          signal
-        });
+        const res = await fetch(proxy, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, system: SYSTEM_PROMPT }), signal });
         if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
         return cleanResult(await res.json());
       }
-
-      if (!settings.apiKey) throw new Error("Add your Gemini API key in API Settings (and press Save settings).");
+      if (!settings.apiKey) throw new Error("Add your Gemini API key in API Settings.");
       const model = settings.model || DEFAULT_MODEL;
-
-      const body = {
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: `German word: "${word}"` }] }],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
-          responseSchema: RESPONSE_SCHEMA
-        }
-      };
-
       const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: `German word: "${word}"` }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA }
+        }),
         signal
       });
-
-      if (!res.ok) {
-        let detail = "";
-        try { detail = (await res.json())?.error?.message || ""; } catch { /* ignore */ }
-        if (res.status === 429) throw new Error("Too many requests / quota reached. Wait a moment and try again.");
-        throw new Error(`Gemini error ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`);
-      }
-
+      if (!res.ok) throw new Error(`Gemini error ${res.status}`);
       const data = await res.json();
-      if (data?.promptFeedback?.blockReason) throw new Error(`Request blocked: ${data.promptFeedback.blockReason}`);
       const txt = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
       return cleanResult(parseJsonLoose(txt));
     }
 
-    /* ---------- lookup flow ---------- */
-    let lookupSeq = 0;
-    let lookupCtl = null;
-    let debounceT = null;
-
+    let lookupSeq = 0, lookupCtl = null, debounceT = null;
     function renderSuggestions() {
       const box = $("suggest-box");
       if (!suggestions.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       const cur = new Set(splitKa($("ka-input").value));
       box.classList.remove("hidden");
-      box.innerHTML =
-        `<div class="suggest-title">Meanings — tap to add / remove</div>` +
-        suggestions.map((m, i) =>
-          `<button type="button" class="sug ${cur.has(m.ka) ? "on" : ""}" data-i="${i}"><span>${esc(m.ka)}</span>${m.hint ? `<small>${esc(m.hint)}</small>` : ""}</button>`
-        ).join("");
+      box.innerHTML = `<div class="suggest-title">Meanings — tap to add / remove</div>` + suggestions.map((m, i) =>
+        `<button type="button" class="sug ${cur.has(m.ka) ? "on" : ""}" data-i="${i}"><span>${esc(m.ka)}</span>${m.hint ? `<small>${esc(m.hint)}</small>` : ""}</button>`
+      ).join("");
     }
-
     $("suggest-box").addEventListener("click", (e) => {
       const btn = e.target.closest(".sug");
       if (!btn) return;
@@ -1278,14 +1384,10 @@
 
     function applyResult(res, typedWord) {
       const can = (k) => !touched.has(k);
-
-      if (res.de && $("de-input").value.trim().toLowerCase() === typedWord.toLowerCase()) {
-        $("de-input").value = res.de;      // show the corrected dictionary form
-      }
+      if (res.de && $("de-input").value.trim().toLowerCase() === typedWord.toLowerCase()) $("de-input").value = res.de;
       if (can("pos")) $("pos-select").value = res.pos;
       applyPosUI();
       const noun = $("pos-select").value === "noun";
-
       if (can("article")) setArticleUI(noun ? res.gender : "");
       if (can("plural")) $("de-pl-input").value = noun ? fmtPlural(res.de_plural, res.de) : "";
       if (can("kapl")) $("ka-pl-input").value = noun ? res.ka_plural : "";
@@ -1295,7 +1397,6 @@
       if (can("example")) $("example-input").value = res.example;
       if (can("exka")) $("example-ka-input").value = res.example_ka;
       if (can("note")) $("note-input").value = res.note;
-
       suggestions = res.meanings;
       hints = {};
       res.meanings.forEach((m) => { hints[m.ka] = m.hint; });
@@ -1304,137 +1405,84 @@
 
     async function runLookup({ force = false } = {}) {
       const word = normSg($("de-input").value);
-      if (!word) { setLookup("Enter a German word first.", "warn"); return; }
-
+      if (!word) return setLookup("Enter a German word first.", "warn");
       if (force) touched.clear();
       if (lookupCtl) lookupCtl.abort();
       lookupCtl = new AbortController();
       const seq = ++lookupSeq;
       $("generate-btn").disabled = true;
       setLookup("Translating…", "warn");
-
       try {
         const key = word.toLowerCase();
         let res = force ? null : cache[key];
-        if (!res) {
-          res = await callGemini(word, lookupCtl.signal);
-          cache[key] = res;
-          save(KEYS.cache, cache);
-        }
+        if (!res) { res = await callGemini(word, lookupCtl.signal); cache[key] = res; save(KEYS.cache, cache); }
         if (seq !== lookupSeq) return;
         applyResult(res, word);
-        const n = res.meanings.length;
-        setLookup(`Done — ${n} meaning${n === 1 ? "" : "s"} found.`, "ok");
+        setLookup(`Done — ${res.meanings.length} meaning(s) found.`, "ok");
       } catch (e) {
-        if (e.name === "AbortError" || seq !== lookupSeq) return;
-        setLookup(e.message || "Translation failed.", "err");
+        if (e.name !== "AbortError" && seq === lookupSeq) setLookup(e.message || "Translation failed.", "err");
       } finally {
         if (seq === lookupSeq) $("generate-btn").disabled = false;
       }
     }
 
     $("generate-btn").addEventListener("click", () => runLookup({ force: true }));
-
-    // typing a German word -> translate automatically after a short pause
     $("de-input").addEventListener("input", () => {
       clearTimeout(debounceT);
       const word = normSg($("de-input").value);
-      if (!word) {
-        if (lookupCtl) lookupCtl.abort();
-        lookupSeq++;
-        suggestions = []; hints = {}; renderSuggestions(); setLookup("");
-        $("generate-btn").disabled = false;
-        return;
-      }
+      if (!word) { if (lookupCtl) lookupCtl.abort(); lookupSeq++; suggestions = []; hints = {}; renderSuggestions(); setLookup(""); return; }
       if (editingId || !$("auto-toggle").checked || word.length < 2) return;
       debounceT = setTimeout(() => runLookup(), 800);
     });
-
-    // remember which fields the user typed in himself
-    [["de-pl-input", "plural"], ["ka-pl-input", "kapl"], ["ipa-input", "ipa"], ["ka-read-input", "kaRead"], ["example-input", "example"],
-     ["example-ka-input", "exka"], ["note-input", "note"]].forEach(([id, key]) => {
+    [["de-pl-input", "plural"], ["ka-pl-input", "kapl"], ["ipa-input", "ipa"], ["ka-read-input", "kaRead"], ["example-input", "example"], ["example-ka-input", "exka"], ["note-input", "note"]].forEach(([id, key]) => {
       $(id).addEventListener("input", () => touched.add(key));
     });
     $("ka-input").addEventListener("input", () => { touched.add("ka"); renderSuggestions(); });
 
-    /* ---------- save / update ---------- */
     function resetForm() {
       clearTimeout(debounceT);
       if (lookupCtl) lookupCtl.abort();
       lookupSeq++;
-      editingId = null;
-      touched.clear();
-      suggestions = [];
-      hints = {};
-      $("form-kicker").textContent = "New entry";
-      $("form-title").textContent = "Add a word";
-      $("submit-btn").textContent = "Save word";
-      $("cancel-edit-btn").style.display = "none";
-      $("word-form").reset();
-      $("auto-toggle").checked = settings.autoTranslate !== false;
-      $("generate-btn").disabled = false;
-      setArticleUI("");
-      applyPosUI();
-      renderSuggestions();
-      setLookup("");
+      editingId = null; touched.clear(); suggestions = []; hints = {};
+      $("form-kicker").textContent = "New entry"; $("form-title").textContent = "Add a word";
+      $("submit-btn").textContent = "Save word"; $("cancel-edit-btn").style.display = "none";
+      $("word-form").reset(); $("auto-toggle").checked = settings.autoTranslate !== false;
+      $("generate-btn").disabled = false; setArticleUI(""); applyPosUI(); renderSuggestions(); setLookup("");
     }
-
     $("cancel-edit-btn").addEventListener("click", () => { resetForm(); setStatus(""); });
 
     $("word-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const pos = $("pos-select").value;
       const rawDe = $("de-input").value.trim();
-      let de;
-      if (pos === "noun") de = cap(normSg(rawDe));
-      else if (pos === "other") de = rawDe;
-      else de = lowerFirst(rawDe);
-
+      const de = pos === "noun" ? cap(normSg(rawDe)) : (pos === "other" ? rawDe : lowerFirst(rawDe));
       const kaList = splitKa($("ka-input").value);
       if (!de) return setStatus("Enter a German word.", "warn");
-      if (!kaList.length) return setStatus("Enter at least one Georgian meaning (or wait for auto-translate).", "warn");
-
+      if (!kaList.length) return setStatus("Enter at least one Georgian meaning.", "warn");
       const noun = pos === "noun";
-      const meanings = kaList.map((k) => ({ ka: k, hint: hints[k] || "" }));
       const rawPl = $("de-pl-input").value.trim();
-
       const entry = {
-        pos,
-        gender: noun ? selectedArticle : "",
-        de,
+        pos, gender: noun ? selectedArticle : "", de,
         de_plural: noun && rawPl ? fmtPlural(rawPl, de) : "",
-        meanings,
+        meanings: kaList.map((k) => ({ ka: k, hint: hints[k] || "" })),
         ka_plural: noun ? ($("ka-pl-input").value.trim() || kaPluralFallback(kaList[0])) : "",
-        ipa: $("ipa-input").value.trim(),
-        ka_read: $("ka-read-input").value.trim(),
-        example: $("example-input").value.trim(),
-        example_ka: $("example-ka-input").value.trim(),
+        ipa: $("ipa-input").value.trim(), ka_read: $("ka-read-input").value.trim(),
+        example: $("example-input").value.trim(), example_ka: $("example-ka-input").value.trim(),
         note: $("note-input").value.trim()
       };
-
       if (editingId) {
         library = library.map((w) => (w.id === editingId ? { ...w, ...entry } : w));
-        save(KEYS.library, library);
-        render();
-        resetForm();
-        setStatus("Updated and saved.", "ok");
-        return;
+        save(KEYS.library, library); render(); resetForm(); setStatus("Updated and saved.", "ok"); return;
       }
-
-      const dupe = library.some((w) => w.de.toLowerCase() === de.toLowerCase() && w.pos === pos);
-      if (dupe && !confirm(`"${de}" is already in your library. Add it again?`)) return;
-
-      library.unshift({ id: `w_${Date.now()}`, ...entry, reviewed: false });
-      save(KEYS.library, library);
-      render();
-      resetForm();
-      setStatus("Saved to library.", "ok");
+      const id = `w_${Date.now()}`;
+      library.unshift({ id, ...entry, reviewed: false });
+      save(KEYS.library, library); render(); resetForm(); setStatus("Saved to library.", "ok");
     });
 
-    /* ---------- filter & search ---------- */
-    document.querySelectorAll(".seg-btn").forEach((btn) => {
+    /* ---------- library filter, selection & actions ---------- */
+    document.querySelectorAll("#filter-seg .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#filter-seg .seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
         render();
@@ -1442,7 +1490,21 @@
     });
     $("search-input").addEventListener("input", render);
 
-    /* ---------- card actions ---------- */
+    $("clear-selection-btn").addEventListener("click", () => {
+      selectedIds.clear();
+      persistSelection();
+      render();
+    });
+
+    $("test-selected-btn").addEventListener("click", () => {
+      if (!selectedIds.size) return toast("ჯერ მონიშნე მინიმუმ ერთი სიტყვა.");
+      currentPool = "selected";
+      document.querySelectorAll("#pool-filter-seg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.pool === "selected"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "exercises-tab"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "exercises-tab"));
+      startSession();
+    });
+
     $("cards-grid").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");
       const card = e.target.closest(".word-card");
@@ -1450,138 +1512,109 @@
       const id = card.dataset.id;
       const action = btn.dataset.action;
 
-      if (action === "edit") {
+      if (action === "toggle-select") {
+        if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
+        persistSelection();
+        render();
+      } else if (action === "edit") {
         const w = library.find((x) => x.id === id);
         if (!w) return;
-        resetForm();
-        editingId = w.id;
+        resetForm(); editingId = w.id;
         ["pos", "article", "plural", "kapl", "ka", "ipa", "kaRead", "example", "exka", "note"].forEach((k) => touched.add(k));
-        $("de-input").value = w.de;
-        $("pos-select").value = w.pos;
-        applyPosUI();
-        setArticleUI(w.gender);
-        $("de-pl-input").value = w.de_plural || "";
-        $("ka-input").value = kaText(w);
-        $("ka-pl-input").value = w.ka_plural || "";
-        $("ipa-input").value = w.ipa || "";
-        $("ka-read-input").value = w.ka_read || "";
-        $("example-input").value = w.example || "";
-        $("example-ka-input").value = w.example_ka || "";
-        $("note-input").value = w.note || "";
-        suggestions = w.meanings.map((m) => ({ ...m }));
-        hints = {};
-        w.meanings.forEach((m) => { hints[m.ka] = m.hint; });
-        renderSuggestions();
-        $("form-kicker").textContent = "Editing entry";
-        $("form-title").textContent = "Edit word";
-        $("submit-btn").textContent = "Update word";
-        $("cancel-edit-btn").style.display = "inline-block";
-        setStatus("Editing mode: changes update this card.", "warn");
+        $("de-input").value = w.de; $("pos-select").value = w.pos; applyPosUI(); setArticleUI(w.gender);
+        $("de-pl-input").value = w.de_plural || ""; $("ka-input").value = kaText(w); $("ka-pl-input").value = w.ka_plural || "";
+        $("ipa-input").value = w.ipa || ""; $("ka-read-input").value = w.ka_read || "";
+        $("example-input").value = w.example || ""; $("example-ka-input").value = w.example_ka || ""; $("note-input").value = w.note || "";
+        suggestions = w.meanings.map((m) => ({ ...m })); hints = {}; w.meanings.forEach((m) => { hints[m.ka] = m.hint; }); renderSuggestions();
+        $("form-kicker").textContent = "Editing entry"; $("form-title").textContent = "Edit word";
+        $("submit-btn").textContent = "Update word"; $("cancel-edit-btn").style.display = "inline-block";
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (action === "toggle-review") {
         library = library.map((w) => (w.id === id ? { ...w, reviewed: !w.reviewed } : w));
-        save(KEYS.library, library);
-        render();
+        save(KEYS.library, library); render();
       } else if (action === "delete") {
         library = library.filter((w) => w.id !== id);
-        save(KEYS.library, library);
+        selectedIds.delete(id); mistakeIds.delete(id);
+        save(KEYS.library, library); persistSelection(); persistMistakes();
         if (editingId === id) resetForm();
         render();
       }
     });
 
-    /* ---------- export / import ---------- */
     $("export-btn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(library, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "wortschatz.json";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "wortschatz.json"; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
-
     $("import-input").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       try {
         const arr = JSON.parse(await f.text());
         if (!Array.isArray(arr)) throw new Error("JSON must be an array.");
         const ids = new Set(library.map((w) => w.id));
         const incoming = arr.map(migrate).filter((w) => w.de && w.meanings.length).map((w) => {
           if (ids.has(w.id)) w.id = `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-          ids.add(w.id);
-          return w;
+          ids.add(w.id); return w;
         });
-        library = [...incoming, ...library];
-        save(KEYS.library, library);
-        render();
-        setStatus(`Imported ${incoming.length} words.`, "ok");
-      } catch (err) {
-        setStatus(err.message, "err");
-      } finally {
-        e.target.value = "";
-      }
+        library = [...incoming, ...library]; save(KEYS.library, library); render(); setStatus(`Imported ${incoming.length} words.`, "ok");
+      } catch (err) { setStatus(err.message, "err"); } finally { e.target.value = ""; }
     });
 
-    /* ---------- render library ---------- */
     function render() {
       const total = library.length;
       const reviewed = library.filter((w) => w.reviewed).length;
       $("stat-total").textContent = total;
       $("stat-reviewed").textContent = reviewed;
       $("stat-todo").textContent = total - reviewed;
+      $("stat-selected").textContent = selectedIds.size;
+      $("test-selected-btn").textContent = `Test selected (${selectedIds.size})`;
 
       const q = $("search-input").value.trim().toLowerCase();
       const list = library.filter((w) => {
         if (currentFilter === "reviewed" && !w.reviewed) return false;
         if (currentFilter === "unreviewed" && w.reviewed) return false;
+        if (currentFilter === "selected" && !selectedIds.has(w.id)) return false;
         if (!q) return true;
-        const hay = [w.de, w.de_plural, w.ka_plural, w.example, w.example_ka, w.note, kaText(w), w.meanings.map((m) => m.hint).join(" ")];
-        return hay.some((v) => String(v || "").toLowerCase().includes(q));
+        return [w.de, w.de_plural, w.ka_plural, w.example, w.example_ka, w.note, kaText(w), w.meanings.map((m) => m.hint).join(" ")]
+          .some((v) => String(v || "").toLowerCase().includes(q));
       });
 
       $("words-meta").textContent = `${list.length} words`;
-
       if (!list.length) {
         $("cards-grid").innerHTML = `<div class="panel" style="grid-column:1/-1; color:var(--muted);">No words match this filter.</div>`;
         return;
       }
 
       $("cards-grid").innerHTML = list.map((w) => {
+        const isSel = selectedIds.has(w.id);
         const badge = w.pos === "noun" && w.gender
           ? `<span class="art-badge art-${w.gender}">${w.gender}</span>`
           : `<span class="art-badge art-pos">${POS_LABEL[w.pos] || "other"}</span>`;
-
         const multi = w.meanings.length > 1;
         const meaningsHtml = multi
           ? `<ol class="mlist">${w.meanings.map((m) => `<li>${esc(m.ka)}${m.hint ? `<span class="hint">${esc(m.hint)}</span>` : ""}</li>`).join("")}</ol>`
           : `<span>${esc(w.meanings[0].ka)}${w.meanings[0].hint ? `<span class="hint">${esc(w.meanings[0].hint)}</span>` : ""}</span>`;
-
-        const spk = (t) => `<button type="button" class="speak" data-speak="${esc(t)}" title="Listen" aria-label="Listen">🔊</button>`;
-        const pronRow = w.ipa || w.ka_read
-          ? `<div class="meta-line"><span class="meta-key">გამოთქმა</span><span class="pron">${esc(w.ipa)}${w.ipa && w.ka_read ? " · " : ""}${w.ka_read ? `<b>${esc(w.ka_read)}</b>` : ""}</span></div>` : "";
-        const plRow = w.pos === "noun" && w.de_plural
-          ? `<div class="meta-line"><span class="meta-key">Plural</span><span>${esc(w.de_plural)} ${spk(w.de_plural)}</span></div>` : "";
-        const kaPlRow = w.pos === "noun" && w.ka_plural
-          ? `<div class="meta-line"><span class="meta-key">მრავლ.</span><span>${esc(w.ka_plural)}</span></div>` : "";
-        const example = w.example
-          ? `<div class="example-quote">${esc(w.example)} ${spk(w.example)}${w.example_ka ? `<span class="ex-ka">${esc(w.example_ka)}</span>` : ""}</div>` : "";
+        const spk = (t) => `<button type="button" class="speak" data-speak="${esc(t)}" title="Listen">🔊</button>`;
+        const pronRow = (w.ipa || w.ka_read) ? `<div class="meta-line"><span class="meta-key">გამოთქმა</span><span class="pron">${esc(w.ipa)}${w.ipa && w.ka_read ? " · " : ""}${w.ka_read ? `<b>${esc(w.ka_read)}</b>` : ""}</span></div>` : "";
+        const plRow = (w.pos === "noun" && w.de_plural) ? `<div class="meta-line"><span class="meta-key">Plural</span><span>${esc(w.de_plural)} ${spk(w.de_plural)}</span></div>` : "";
+        const kaPlRow = (w.pos === "noun" && w.ka_plural) ? `<div class="meta-line"><span class="meta-key">მრავლ.</span><span>${esc(w.ka_plural)}</span></div>` : "";
+        const example = w.example ? `<div class="example-quote">${esc(w.example)} ${spk(w.example)}${w.example_ka ? `<span class="ex-ka">${esc(w.example_ka)}</span>` : ""}</div>` : "";
         const note = w.note ? `<div class="note-line">💡 ${esc(w.note)}</div>` : "";
 
         return `
-          <article class="word-card" data-id="${esc(w.id)}">
+          <article class="word-card ${isSel ? "selected" : ""}" data-id="${esc(w.id)}">
             <div>
               <div class="word-head">
+                <label class="check" title="Select for test">
+                  <input type="checkbox" data-action="toggle-select" ${isSel ? "checked" : ""} />
+                </label>
                 ${badge}
                 <span class="word-title">${esc(w.de)}</span>
                 ${spk(displayDe(w))}
               </div>
-              ${pronRow}
-              ${plRow}
+              ${pronRow}${plRow}
               <div class="meta-line"><span class="meta-key">ქართული</span>${meaningsHtml}</div>
-              ${kaPlRow}
-              ${example}
-              ${note}
+              ${kaPlRow}${example}${note}
             </div>
             <div class="card-foot">
               <button type="button" class="review-toggle ${w.reviewed ? "checked" : ""}" data-action="toggle-review">
@@ -1598,76 +1631,215 @@
       }).join("");
     }
 
-    /* ---------- exercises ---------- */
-    function noPool(msg) {
-      currentQ = null;
-      $("quiz-prompt").innerHTML = `<div style="color:var(--muted);">${esc(msg)}</div>`;
-      $("quiz-input-area").innerHTML = "";
+    /* ---------- Exercises: 10-Q session + Flashcards + Re-queue ---------- */
+    let currentMode = "translate";
+    let currentPool = "all";
+    let queue = [];
+    let sessionIndex = 0;
+    let sessionTotalPlanned = SESSION_SIZE;
+    let sessionCorrect = 0;
+    let sessionAnsweredCount = 0;
+    let sessionMissedWords = [];
+    let currentQ = null;
+    let answered = false;
+    let flipped = false;
+    let selectedTokens = [];
+    let selectedOptIndex = null;
+
+    function getPoolWords() {
+      if (currentPool === "unreviewed") return library.filter((w) => !w.reviewed);
+      if (currentPool === "mistakes") return library.filter((w) => mistakeIds.has(w.id));
+      if (currentPool === "selected") return library.filter((w) => selectedIds.has(w.id));
+      return [...library];
     }
 
-    function buildQuestion() {
-      const mode = $("exercise-mode").value;
+    function startSession(customWords = null) {
+      $("summary-area").classList.add("hidden");
+      $("quiz-body").classList.remove("hidden");
+
+      if (currentMode === "sentence") {
+        queue = Array.from({ length: SESSION_SIZE }, () => ({ type: "sentence", tpl: pick(TEMPLATES) }));
+      } else {
+        let base = customWords && customWords.length ? [...customWords] : getPoolWords();
+        if (currentMode === "plural") base = base.filter((w) => w.pos === "noun" && w.de_plural);
+        if (currentMode === "article") base = base.filter((w) => w.pos === "noun" && w.gender);
+        if (currentMode === "translate") base = base.filter((w) => w.meanings.length);
+
+        const shuffled = shuffle(base);
+        queue = [];
+        if (shuffled.length) {
+          const targetLen = currentMode === "flashcards" ? shuffled.length : Math.min(SESSION_SIZE, shuffled.length);
+          for (let i = 0; i < targetLen; i++) queue.push({ type: currentMode, word: shuffled[i % shuffled.length] });
+        }
+      }
+
+      sessionIndex = 0;
+      sessionTotalPlanned = queue.length;
+      sessionCorrect = 0;
+      sessionAnsweredCount = 0;
+      sessionMissedWords = [];
+      renderQuestion();
+    }
+
+    function updateSessionHeader() {
+      const total = Math.max(1, sessionTotalPlanned);
+      const shownIdx = Math.min(sessionIndex + 1, total);
+      $("progress-label").textContent = `${shownIdx} / ${total}`;
+      $("progress-fill").style.width = `${Math.min(100, (sessionAnsweredCount / total) * 100)}%`;
+      $("score-badge").textContent = `Score: ${sessionCorrect} / ${sessionAnsweredCount}`;
+    }
+
+    function showSummary() {
+      $("quiz-body").classList.add("hidden");
+      $("summary-area").classList.remove("hidden");
+      const pct = sessionAnsweredCount ? Math.round((sessionCorrect / sessionAnsweredCount) * 100) : 0;
+      const uniqueMissed = [...new Map(sessionMissedWords.map((w) => [w.id, w])).values()];
+      $("summary-area").innerHTML = `
+        <div class="eyebrow">Session complete</div>
+        <div class="summary-score">${sessionCorrect} / ${sessionAnsweredCount} (${pct}%)</div>
+        <p class="lead" style="margin:0 auto 18px;">
+          ${uniqueMissed.length ? `გასამეორებელი სიტყვები: ${uniqueMissed.map((w) => esc(w.de)).join(", ")}` : "შესანიშნავია — ყველა სიტყვა სწორად გამოიცანი!"}
+        </p>
+        <div class="submit-row" style="justify-content:center;">
+          ${uniqueMissed.length ? `<button type="button" class="btn-dark" id="retry-missed-btn">Retry mistakes (${uniqueMissed.length})</button>` : ""}
+          <button type="button" class="btn-light" id="new-session-btn">Start new session</button>
+        </div>
+      `;
+      $("retry-missed-btn")?.addEventListener("click", () => startSession(uniqueMissed));
+      $("new-session-btn")?.addEventListener("click", () => startSession());
+    }
+
+    function renderQuestion() {
       answered = false;
-      currentQ = null;
+      flipped = false;
       selectedTokens = [];
-      selectedOpt = null;
+      selectedOptIndex = null;
+      currentQ = null;
       $("quiz-feedback").textContent = "";
       $("quiz-feedback").className = "status";
       $("reset-chips-btn").style.display = "none";
+      $("check-answer-btn").classList.remove("hidden");
+      $("next-question-btn").classList.add("hidden");
+      $("flash-actions").classList.add("hidden");
       $("quiz-input-area").innerHTML = "";
+      updateSessionHeader();
 
-      if (mode === "sentence") {
-        const tpl = pick(TEMPLATES);
-        currentQ = { mode, answer: tpl.tokens.join(" "), tokens: shuffle(tpl.tokens) };
-        $("quiz-prompt").innerHTML = `<div style="color:var(--muted);">${esc(tpl.ka)}</div><div class="word-title" id="q-preview" style="margin-top:6px;">...</div>`;
+      if (!queue.length || sessionIndex >= queue.length) {
+        if (!queue.length) {
+          $("quiz-prompt").innerHTML = `<div class="quiz-sub">ამ ფილტრში/რეჟიმში შესაფერისი სიტყვები არ მოიძებნა.</div>`;
+          $("check-answer-btn").classList.add("hidden");
+          return;
+        }
+        return showSummary();
+      }
+
+      const item = queue[sessionIndex];
+
+      if (item.type === "flashcards") {
+        $("check-answer-btn").classList.add("hidden");
+        $("flash-actions").classList.remove("hidden");
+        renderFlashcard(item.word);
+        return;
+      }
+
+      if (item.type === "sentence") {
+        const tpl = item.tpl;
+        currentQ = { mode: "sentence", answer: tpl.tokens.join(" "), tokens: shuffle(tpl.tokens) };
+        $("quiz-prompt").innerHTML = `<div class="quiz-sub">${esc(tpl.ka)}</div><div class="quiz-word" id="q-preview" style="margin-top:10px;">...</div>`;
         $("reset-chips-btn").style.display = "inline-block";
         renderChips();
         return;
       }
 
-      if (mode === "translate") {
-        const pool = library.filter((w) => w.meanings.length);
-        if (!pool.length) return noPool("Add some words first.");
-        const w = pick(pool);
+      const w = item.word;
+
+      if (item.type === "translate") {
         const accept = new Set(w.meanings.map((m) => m.ka));
         const correct = pick(w.meanings).ka;
-        const others = shuffle([...new Set(library.flatMap((x) => x.meanings.map((m) => m.ka)))].filter((k) => !accept.has(k))).slice(0, 3);
-        if (!others.length) return noPool("Add at least two different words for this exercise.");
-        currentQ = { mode, answer: correct, accept, options: shuffle([correct, ...others]) };
-        $("quiz-prompt").innerHTML = `<div class="word-head"><span class="word-title">${esc(displayDe(w))}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}" title="Listen">🔊</button></div><div style="color:var(--muted);">${esc(POS_LABEL[w.pos] || "")}${w.ka_read ? ` · ${esc(w.ka_read)}` : ""}</div>`;
-        renderOptions();
+        const distractors = shuffle([...new Set(library.flatMap((x) => x.meanings.map((m) => m.ka)))].filter((k) => !accept.has(k))).slice(0, 3);
+        if (distractors.length < 1) {
+          $("quiz-prompt").innerHTML = `<div class="quiz-sub">არჩევითი ტესტისთვის საჭიროა მინიმუმ 2 განსხვავებული სიტყვა.</div>`;
+          $("check-answer-btn").classList.add("hidden");
+          return;
+        }
+        const options = shuffle([correct, ...distractors]);
+        currentQ = { mode: "translate", word: w, answer: correct, accept, options, isMcq: true };
+        $("check-answer-btn").classList.add("hidden");
+        const badge = w.pos === "noun" && w.gender ? `<span class="art-badge art-${w.gender}">${w.gender}</span>` : `<span class="art-badge art-pos">${POS_LABEL[w.pos] || ""}</span>`;
+        $("quiz-prompt").innerHTML = `
+          <div class="word-head">${badge}<span class="quiz-word">${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}">🔊</button></div>
+          <div class="quiz-sub">${w.ka_read ? esc(w.ka_read) : ""}</div>
+        `;
+        renderMcq();
         return;
       }
 
-      if (mode === "plural") {
-        const pool = library.filter((w) => w.pos === "noun" && w.de_plural);
-        if (!pool.length) return noPool("Add some nouns with a plural first.");
-        const w = pick(pool);
-        currentQ = { mode, answer: w.de_plural };
-        $("quiz-prompt").innerHTML = `<div class="word-head"><span class="word-title">${esc(displayDe(w))}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}" title="Listen">🔊</button></div><div style="color:var(--muted);">${esc(w.meanings[0].ka)}</div>`;
+      if (item.type === "article") {
+        const options = ["der", "die", "das"];
+        currentQ = { mode: "article", word: w, answer: w.gender, options, isMcq: true };
+        $("check-answer-btn").classList.add("hidden");
+        $("quiz-prompt").innerHTML = `
+          <div class="word-head"><span class="quiz-word">___ ${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(w.de)}">🔊</button></div>
+          <div class="quiz-sub">${esc(kaText(w))}</div>
+        `;
+        renderMcq();
+        return;
+      }
+
+      if (item.type === "plural") {
+        currentQ = { mode: "plural", word: w, answer: w.de_plural, isMcq: false };
+        const badge = w.gender ? `<span class="art-badge art-${w.gender}">${w.gender}</span>` : "";
+        $("quiz-prompt").innerHTML = `
+          <div class="word-head">${badge}<span class="quiz-word">${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}">🔊</button></div>
+          <div class="quiz-sub">${esc(kaText(w))}</div>
+        `;
         $("quiz-input-area").innerHTML = `<div class="field"><input id="q-input" type="text" placeholder="die ..." autocomplete="off" /></div>`;
-        return;
+        setTimeout(() => $("q-input")?.focus(), 20);
       }
-
-      // article
-      const pool = library.filter((w) => w.pos === "noun" && w.gender);
-      if (!pool.length) return noPool("Add some nouns with an article first.");
-      const w = pick(pool);
-      currentQ = { mode, answer: w.gender };
-      $("quiz-prompt").innerHTML = `<div class="word-title">___ ${esc(w.de)}</div><div style="color:var(--muted);">${esc(w.meanings[0].ka)}</div>`;
-      $("quiz-input-area").innerHTML = `<div class="field"><select id="q-input"><option value="der">der</option><option value="die">die</option><option value="das">das</option></select></div>`;
     }
 
-    function renderOptions() {
-      $("quiz-input-area").innerHTML = `<div class="chips">${currentQ.options.map((o, i) =>
-        `<button type="button" class="chip ${selectedOpt === o ? "sel" : ""}" data-opt="${i}">${esc(o)}</button>`).join("")}</div>`;
+    function renderFlashcard(w) {
+      const badge = w.pos === "noun" && w.gender ? `<span class="art-badge art-${w.gender}">${w.gender}</span>` : `<span class="art-badge art-pos">${POS_LABEL[w.pos] || ""}</span>`;
+      $("quiz-prompt").innerHTML = `
+        <div class="flashcard" id="flashcard-el">
+          <div class="flash-hint">${flipped ? "Back — tap to flip" : "Front — tap to flip"}</div>
+          ${!flipped ? `
+            <div class="word-head">${badge}<span class="quiz-word">${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}">🔊</button></div>
+            <div class="quiz-sub">${esc(w.ipa || w.ka_read || "")}</div>
+          ` : `
+            <div class="flash-back-ka">${esc(kaText(w))}</div>
+            <div class="quiz-sub">${w.de_plural ? `Plural: <b>${esc(w.de_plural)}</b> · ` : ""}${esc(w.ipa || "")} ${w.ka_read ? `(${esc(w.ka_read)})` : ""}</div>
+            ${w.example ? `<div class="example-quote" style="text-align:left; margin-top:16px;">${esc(w.example)} ${w.example_ka ? `<span class="ex-ka">${esc(w.example_ka)}</span>` : ""}</div>` : ""}
+          `}
+        </div>
+      `;
+      $("flashcard-el").addEventListener("click", () => { flipped = !flipped; renderFlashcard(w); });
+    }
+
+    function renderMcq() {
+      $("quiz-input-area").innerHTML = `
+        <div class="mcq-grid">
+          ${currentQ.options.map((opt, idx) => {
+            let cls = "mcq-btn";
+            if (answered) {
+              const isCorrect = currentQ.accept ? currentQ.accept.has(opt) : opt === currentQ.answer;
+              if (isCorrect) cls += " correct";
+              else if (idx === selectedOptIndex) cls += " wrong";
+            }
+            return `
+              <button type="button" class="${cls}" data-opt="${idx}" ${answered ? "disabled" : ""}>
+                <span class="mcq-key">${idx + 1}</span>
+                <span>${esc(opt)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
 
     function renderChips() {
       const used = {};
       selectedTokens.forEach((t) => (used[t] = (used[t] || 0) + 1));
-      const total = {};
-      currentQ.tokens.forEach((t) => (total[t] = (total[t] || 0) + 1));
       const prev = $("q-preview");
       if (prev) prev.textContent = selectedTokens.length ? selectedTokens.join(" ") : "...";
       const seen = {};
@@ -1678,20 +1850,48 @@
       }).join("")}</div>`;
     }
 
+    function finishAnswer(ok, expectedText) {
+      if (answered) return;
+      answered = true;
+      sessionAnsweredCount += 1;
+      if (ok) {
+        sessionCorrect += 1;
+        if (currentQ.word) { mistakeIds.delete(currentQ.word.id); persistMistakes(); }
+        $("quiz-feedback").textContent = "სწორია! (Enter → Next)";
+        $("quiz-feedback").className = "status ok";
+      } else {
+        if (currentQ.word) {
+          mistakeIds.add(currentQ.word.id);
+          persistMistakes();
+          sessionMissedWords.push(currentQ.word);
+          queue.push({ type: currentQ.mode, word: currentQ.word });
+        }
+        $("quiz-feedback").textContent = `არასწორია — სწორი პასუხი: ${expectedText} (გამეორდება ბოლოს)`;
+        $("quiz-feedback").className = "status err";
+      }
+      updateSessionHeader();
+      if (currentQ.isMcq) renderMcq();
+      $("check-answer-btn").classList.add("hidden");
+      $("next-question-btn").classList.remove("hidden");
+    }
+
+    function pickMcqIndex(idx) {
+      if (!currentQ?.isMcq || answered || idx < 0 || idx >= currentQ.options.length) return;
+      selectedOptIndex = idx;
+      const chosen = currentQ.options[idx];
+      const ok = currentQ.accept ? currentQ.accept.has(chosen) : chosen === currentQ.answer;
+      const expected = currentQ.accept ? [...currentQ.accept].join(", ") : currentQ.answer;
+      finishAnswer(ok, expected);
+    }
+
     $("quiz-input-area").addEventListener("click", (e) => {
+      const mcq = e.target.closest(".mcq-btn");
+      if (mcq) return pickMcqIndex(Number(mcq.dataset.opt));
       const chip = e.target.closest(".chip");
-      if (!chip || !currentQ || answered) return;
-      if (currentQ.mode === "sentence" && chip.dataset.tok !== undefined) {
+      if (chip && currentQ?.mode === "sentence" && !answered) {
         selectedTokens.push(chip.dataset.tok);
         renderChips();
-      } else if (currentQ.mode === "translate" && chip.dataset.opt !== undefined) {
-        selectedOpt = currentQ.options[Number(chip.dataset.opt)];
-        renderOptions();
       }
-    });
-
-    $("quiz-input-area").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); $("check-answer-btn").click(); }
     });
 
     $("reset-chips-btn").addEventListener("click", () => {
@@ -1704,31 +1904,79 @@
 
     $("check-answer-btn").addEventListener("click", () => {
       if (!currentQ || answered) return;
-      let ok = false;
-      let expected = currentQ.answer;
-
       if (currentQ.mode === "sentence") {
-        ok = selectedTokens.join(" ").trim().toLowerCase() === String(currentQ.answer).toLowerCase();
+        const ok = selectedTokens.join(" ").trim().toLowerCase() === currentQ.answer.toLowerCase();
+        finishAnswer(ok, currentQ.answer);
       } else if (currentQ.mode === "plural") {
-        ok = normPl($("q-input")?.value) === normPl(currentQ.answer);
-      } else if (currentQ.mode === "translate") {
-        if (selectedOpt === null) { $("quiz-feedback").textContent = "Pick an option first."; $("quiz-feedback").className = "status warn"; return; }
-        ok = currentQ.accept.has(selectedOpt);
-        expected = [...currentQ.accept].join(", ");
-      } else {
-        ok = ($("q-input")?.value || "") === currentQ.answer;
+        const ok = normPl($("q-input")?.value) === normPl(currentQ.answer);
+        finishAnswer(ok, currentQ.answer);
       }
-
-      answered = true;
-      score.total += 1;
-      if (ok) score.ok += 1;
-      $("score-badge").textContent = `Score: ${score.ok} / ${score.total}`;
-      $("quiz-feedback").textContent = ok ? "Correct!" : `Expected: ${expected}`;
-      $("quiz-feedback").className = `status ${ok ? "ok" : "err"}`;
     });
 
-    $("exercise-mode").addEventListener("change", buildQuestion);
-    $("next-question-btn").addEventListener("click", buildQuestion);
+    function goNextQuestion() {
+      sessionIndex += 1;
+      renderQuestion();
+    }
+
+    $("next-question-btn").addEventListener("click", goNextQuestion);
+    $("restart-session-btn").addEventListener("click", () => startSession());
+
+    $("flash-know-btn").addEventListener("click", () => {
+      const item = queue[sessionIndex];
+      if (!item) return;
+      sessionAnsweredCount += 1;
+      sessionCorrect += 1;
+      mistakeIds.delete(item.word.id);
+      persistMistakes();
+      goNextQuestion();
+    });
+
+    $("flash-again-btn").addEventListener("click", () => {
+      const item = queue[sessionIndex];
+      if (!item) return;
+      sessionAnsweredCount += 1;
+      mistakeIds.add(item.word.id);
+      persistMistakes();
+      sessionMissedWords.push(item.word);
+      queue.push({ type: "flashcards", word: item.word });
+      goNextQuestion();
+    });
+
+    document.querySelectorAll("#mode-bar .mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mode-bar .mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        startSession();
+      });
+    });
+
+    document.querySelectorAll("#pool-filter-seg .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#pool-filter-seg .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPool = btn.dataset.pool;
+        startSession();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!$("exercises-tab").classList.contains("active")) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        if (e.key === "Enter" && !answered && currentQ?.mode === "plural") {
+          e.preventDefault();
+          $("check-answer-btn").click();
+        }
+        return;
+      }
+      if (currentQ?.isMcq && !answered && ["1", "2", "3", "4"].includes(e.key)) {
+        pickMcqIndex(Number(e.key) - 1);
+      } else if (e.key === "Enter") {
+        if (answered) goNextQuestion();
+        else if (currentQ?.mode === "sentence") $("check-answer-btn").click();
+      }
+    });
 
     /* ---------- init ---------- */
     hydrateSettings();
