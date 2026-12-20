@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wortschatz — Deutsch · ქართული</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #fbfaf7;
+      --text: #18181b;
+      --muted: #6b6a65;
+      --border: #e5e2da;
+      --ink-btn: #18181b;
+      --ink-btn-text: #ffffff;
+
+      --der-bg: #e7f0fa;
+      --der-fg: #1d4ed8;
+      --die-bg: #fae8ee;
+      --die-fg: #be185d;
+      --das-bg: #e8f5ee;
+      --das-fg: #15803d;
+      --pos-bg: #efede6;
+      --pos-fg: #57554e;
+
+      --ok-fg: #15803d;
+      --warn-fg: #b45309;
+      --err-fg: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    .hidden { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-pills {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--ink-btn); color: var(--ink-btn-text); }
+
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 34px 24px 80px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+    }
+    .lead { margin: 0 0 22px; color: var(--muted); font-size: 0.98rem; max-width: 620px; }
+
+    .stats { display: flex; gap: 28px; margin-bottom: 28px; flex-wrap: wrap; }
+    .stat-num { font-family: Georgia, "Times New Roman", serif; font-size: 1.65rem; line-height: 1.1; }
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Settings drawer */
+    details.api-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+    }
+    details.api-drawer summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .api-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px) { .api-grid { grid-template-columns: 1fr; } }
+
+    /* Main 2-column layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .panel-kicker {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .panel-title {
+      margin: 0 0 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field > label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--text); background: var(--surface); }
+    input[type="checkbox"] { width: auto; padding: 0; margin: 0; accent-color: var(--ink-btn); }
+    textarea { min-height: 68px; resize: vertical; }
+
+    .article-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .art-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 0;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .art-btn.active { border-color: var(--text); background: var(--ink-btn); color: var(--ink-btn-text); }
+
+    .inline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+
+    .mini-gen {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-gen:disabled { opacity: 0.5; cursor: progress; }
+
+    .submit-row { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-dark {
+      flex: 1;
+      border: none;
+      background: var(--ink-btn);
+      color: var(--ink-btn-text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-light {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-danger-lite {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--err-fg);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .helper { margin-top: 10px; font-size: 0.78rem; color: var(--muted); }
+    .status { margin-top: 8px; font-size: 0.82rem; min-height: 18px; color: var(--muted); }
+    .status.ok { color: var(--ok-fg); }
+    .status.warn { color: var(--warn-fg); }
+    .status.err { color: var(--err-fg); }
+
+    /* Suggested meanings */
+    .suggest-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: -4px 0 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .suggest-title { width: 100%; font-size: 0.7rem; color: var(--muted); }
+    .sug {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      text-align: left;
+      color: var(--text);
+    }
+    .sug small { color: var(--muted); font-size: 0.7rem; }
+    .sug.on { background: var(--ink-btn); color: var(--ink-btn-text); border-color: var(--ink-btn); }
+    .sug.on small { color: #cfcfd4; }
+
+    /* Right column toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--bg); color: var(--text); font-weight: 600; }
+
+    .io-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .words-meta { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .io-btns { display: flex; gap: 8px; }
+
+    /* Cards */
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 680px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    .word-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .word-head { display: flex; align-items: center; gap: 10px; }
+    .art-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: lowercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .art-der { background: var(--der-bg); color: var(--der-fg); }
+    .art-die { background: var(--die-bg); color: var(--die-fg); }
+    .art-das { background: var(--das-bg); color: var(--das-fg); }
+    .art-pos { background: var(--pos-bg); color: var(--pos-fg); }
+
+    .word-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 400; }
+
+    .meta-line {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 8px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    .meta-key {
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .mlist { margin: 0; padding-left: 18px; }
+    .mlist li { margin-bottom: 2px; }
+    .hint { color: var(--muted); font-size: 0.78rem; margin-left: 4px; }
+
+    .example-quote {
+      margin-top: 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border);
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+    .example-quote .ex-ka { display: block; font-style: normal; font-size: 0.84rem; margin-top: 2px; }
+    .note-line { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+
+    .card-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .review-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 4px;
+      padding: 3px 8px;
+    }
+    .review-toggle.checked { color: var(--ok-fg); font-weight: 600; }
+    .card-actions { display: flex; gap: 6px; }
+
+    /* Exercises */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      max-width: 760px;
+    }
+    .quiz-prompt {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .chip.used { opacity: 0.35; pointer-events: none; }
+    .chip.sel { background: var(--ink-btn); color: var(--ink-btn-text); border-color: var(--ink-btn); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Wortschatz</span>
+        <span class="brand-sub">Deutsch · ქართული</span>
+      </div>
+      <nav class="nav-pills">
+        <button class="nav-btn active" data-tab="library-tab" type="button">Library</button>
+        <button class="nav-btn" data-tab="exercises-tab" type="button">Exercises</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="library-tab" class="tab-panel active">
+      <div class="eyebrow">Bibliothek</div>
+      <h1>Your German–Georgian words</h1>
+      <p class="lead">Type a German word and it is translated automatically: all its meanings, article and plural (for nouns), and an example sentence. Verbs, adjectives and other words work without an article.</p>
+
+      <div class="stats">
+        <div><div class="stat-num" id="stat-total">0</div><div class="stat-label">Words</div></div>
+        <div><div class="stat-num" id="stat-reviewed">0</div><div class="stat-label">Reviewed</div></div>
+        <div><div class="stat-num" id="stat-todo">0</div><div class="stat-label">To review</div></div>
+      </div>
+
+      <details class="api-drawer">
+        <summary>API Settings (Gemini Key / Optional Proxy)</summary>
+        <div class="api-grid">
+          <div class="field" style="margin:0;">
+            <label for="proxy-url-input">Proxy URL (leave empty for direct API)</label>
+            <input id="proxy-url-input" type="url" placeholder="https://... (leave empty)" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="api-key-input">Gemini API Key</label>
+            <input id="api-key-input" type="password" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="model-input">Model</label>
+            <input id="model-input" type="text" value="gemini-2.5-flash" />
+          </div>
+        </div>
+        <div class="submit-row" style="margin-top:12px;">
+          <button id="save-settings-btn" class="btn-light" type="button">Save settings</button>
+          <button id="clear-proxy-btn" class="btn-light" type="button">Clear Proxy</button>
+          <button id="clear-cache-btn" class="btn-light" type="button">Clear cache</button>
+        </div>
+        <div class="helper">Leave the proxy empty to call Google directly with your key. Tip: gemini-2.5-pro gives better translations but is slower.</div>
+      </details>
+
+      <div class="layout">
+        <aside class="panel">
+          <div class="panel-kicker" id="form-kicker">New entry</div>
+          <h2 class="panel-title" id="form-title">Add a word</h2>
+
+          <form id="word-form" autocomplete="off">
+            <div class="field">
+              <label for="de-input">German word</label>
+              <input id="de-input" type="text" placeholder="Apfel, laufen, nett …" required />
+              <div class="inline-row">
+                <label class="check"><input type="checkbox" id="auto-toggle" checked /> Auto-translate</label>
+                <button type="button" class="mini-gen" id="generate-btn">✦ Translate</button>
+              </div>
+              <div id="lookup-status" class="status" style="margin-top:6px;"></div>
+            </div>
+
+            <div class="field">
+              <label for="ka-input">Georgian (meanings, separated by commas)</label>
+              <input id="ka-input" type="text" placeholder="ვაშლი" required />
+            </div>
+            <div id="suggest-box" class="suggest-box hidden"></div>
+
+            <div class="field">
+              <label for="pos-select">Type</label>
+              <select id="pos-select">
+                <option value="noun">Noun (Nomen)</option>
+                <option value="verb">Verb</option>
+                <option value="adjective">Adjective</option>
+                <option value="adverb">Adverb</option>
+                <option value="other">Other (phrase, preposition …)</option>
+              </select>
+            </div>
+
+            <div class="field" id="article-field">
+              <label>Article</label>
+              <div class="article-seg" id="article-seg">
+                <button type="button" class="art-btn" data-art="der">der</button>
+                <button type="button" class="art-btn" data-art="die">die</button>
+                <button type="button" class="art-btn" data-art="das">das</button>
+                <button type="button" class="art-btn active" data-art="">—</button>
+              </div>
+            </div>
+
+            <div class="field" id="plural-field">
+              <label for="de-pl-input">German plural</label>
+              <input id="de-pl-input" type="text" placeholder="die Äpfel" />
+            </div>
+
+            <div class="field" id="ka-plural-field">
+              <label for="ka-pl-input">Georgian plural</label>
+              <input id="ka-pl-input" type="text" placeholder="ვაშლები" />
+            </div>
+
+            <div class="field">
+              <label for="example-input">Example sentence</label>
+              <input id="example-input" type="text" placeholder="Der Apfel liegt auf dem Tisch." />
+            </div>
+
+            <div class="field">
+              <label for="example-ka-input">Example translation (Georgian)</label>
+              <input id="example-ka-input" type="text" placeholder="ვაშლი მაგიდაზე დევს." />
+            </div>
+
+            <div class="field">
+              <label for="note-input">Note / Rule (optional)</label>
+              <textarea id="note-input" placeholder="Umlaut (a → ä)"></textarea>
+            </div>
+
+            <div class="submit-row">
+              <button type="submit" class="btn-dark" id="submit-btn">Save word</button>
+              <button type="button" class="btn-light" id="cancel-edit-btn" style="display:none;">Cancel</button>
+            </div>
+
+            <div id="status-box" class="status"></div>
+            <div class="helper">Auto-translate only fills fields you haven't typed in yourself. The ✦ Translate button refreshes everything.</div>
+          </form>
+        </aside>
+
+        <div>
+          <div class="toolbar">
+            <input id="search-input" class="search-box" type="search" placeholder="Search German, Georgian, plural..." />
+            <div class="seg-group" id="filter-seg">
+              <button type="button" class="seg-btn active" data-filter="all">All</button>
+              <button type="button" class="seg-btn" data-filter="reviewed">Reviewed</button>
+              <button type="button" class="seg-btn" data-filter="unreviewed">Unreviewed</button>
+            </div>
+          </div>
+
+          <div class="io-row">
+            <div class="words-meta" id="words-meta">0 words</div>
+            <div class="io-btns">
+              <button type="button" class="btn-light" id="export-btn">↓ Export JSON</button>
+              <label class="btn-light" style="cursor:pointer; margin:0;">
+                ↑ Import
+                <input id="import-input" type="file" accept="application/json" style="display:none;" />
+              </label>
+            </div>
+          </div>
+
+          <div class="cards-grid" id="cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="exercises-tab" class="tab-panel">
+      <div class="eyebrow">Übungen</div>
+      <h1>Exercises</h1>
+      <p class="lead">Practise translations, plural forms, articles, and German question word order.</p>
+
+      <div class="quiz-card">
+        <div class="toolbar">
+          <select id="exercise-mode" style="width:auto;">
+            <option value="translate">1. Translation (German → Georgian)</option>
+            <option value="plural">2. Plural (die ...)</option>
+            <option value="article">3. Article (der / die / das)</option>
+            <option value="sentence">4. Word order (Wortstellung)</option>
+          </select>
+          <span class="words-meta" id="score-badge">Score: 0 / 0</span>
+          <button type="button" class="btn-light" id="next-question-btn">Next</button>
+        </div>
+
+        <div class="quiz-prompt" id="quiz-prompt"></div>
+        <div id="quiz-input-area"></div>
+
+        <div class="submit-row">
+          <button type="button" class="btn-dark" id="check-answer-btn">Check answer</button>
+          <button type="button" class="btn-light" id="reset-chips-btn" style="display:none;">Reset</button>
+        </div>
+        <div class="status" id="quiz-feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEYS = {
+      library: "wg_lexi_library_v1",
+      cache: "wg_lexi_cache_v2",      // v2: old cached (bad) AI answers are ignored
+      settings: "wg_lexi_settings_v1"
+    };
+    const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+    const DEFAULT_MODEL = "gemini-2.5-flash";
+    const POS_LIST = ["noun", "verb", "adjective", "adverb", "other"];
+    const POS_LABEL = { noun: "noun", verb: "verb", adjective: "adj.", adverb: "adv.", other: "other" };
+
+    const STARTER = [
+      { id: "1", pos: "noun", gender: "der", de: "Apfel", de_plural: "die Äpfel", meanings: [{ ka: "ვაშლი", hint: "Frucht" }], ka_plural: "ვაშლები", example: "Der Apfel liegt auf dem Tisch.", example_ka: "ვაშლი მაგიდაზე დევს.", note: "Umlaut (a → ä)", reviewed: true },
+      { id: "2", pos: "noun", gender: "die", de: "Wohnung", de_plural: "die Wohnungen", meanings: [{ ka: "ბინა", hint: "" }], ka_plural: "ბინები", example: "Die Wohnung ist sehr hell und ruhig.", example_ka: "ბინა ძალიან ნათელი და მშვიდია.", note: "-en", reviewed: false },
+      { id: "3", pos: "noun", gender: "das", de: "Buch", de_plural: "die Bücher", meanings: [{ ka: "წიგნი", hint: "" }], ka_plural: "წიგნები", example: "Ich lese gerade ein gutes Buch.", example_ka: "ახლა კარგ წიგნს ვკითხულობ.", note: "Umlaut + -er", reviewed: false },
+      { id: "4", pos: "noun", gender: "der", de: "Freund", de_plural: "die Freunde", meanings: [{ ka: "მეგობარი", hint: "" }], ka_plural: "მეგობრები", example: "Mein Freund wohnt in Berlin.", example_ka: "ჩემი მეგობარი ბერლინში ცხოვრობს.", note: "-e", reviewed: true }
+    ];
+
+    const TEMPLATES = [
+      { tokens: ["Woher", "kommst", "du?"], ka: "საიდან ხარ?" },
+      { tokens: ["Wo", "wohnen", "Sie?"], ka: "სად ცხოვრობთ?" },
+      { tokens: ["Wie", "heißen", "Sie?"], ka: "რა გქვიათ?" },
+      { tokens: ["Isst", "du", "gern", "Äpfel?"], ka: "გიყვარს ვაშლები?" }
+    ];
+
+    /* ---------- AI prompt & schema ---------- */
+    const SYSTEM_PROMPT = [
+      "You are an expert German–Georgian lexicographer: Duden-level German, native-quality modern standard Georgian.",
+      "The user gives one German word. It may have an article, wrong capitalisation, a typo, or be an inflected form (e.g. a plural or conjugated verb). Return its dictionary entry as JSON.",
+      "",
+      "Fields:",
+      "- de: the dictionary form (lemma). Nouns: singular, capitalised, WITHOUT article. Verbs: infinitive, lowercase. Adjectives/adverbs: base form, lowercase. Fix obvious typos.",
+      "- pos: exactly one of: noun, verb, adjective, adverb, other (other = preposition, conjunction, pronoun, phrase, interjection ...).",
+      "- gender: for nouns the article der, die or das (the most common one). For every non-noun use \"none\". If a noun has different genders with different meanings, give the most common one and explain in note.",
+      "- de_plural: nouns only, WITH article, e.g. \"die Äpfel\". Use \"\" if the noun has no plural or the word is not a noun.",
+      "- ka_plural: Georgian plural of the first meaning (e.g. ვაშლები), nouns only, otherwise \"\".",
+      "- meanings: ALL common, clearly distinct meanings a learner should know, most frequent first, at most 6. If the word has only one meaning, return one. Each item has:",
+      "    ka: ONE natural Georgian equivalent (a single word or a short phrase, never a list, no commas, no German, no transliteration).",
+      "    hint: a very short German clue (1-4 words) that tells the meanings apart, e.g. for \"Bank\": \"Sitzmöbel\" and \"Geldinstitut\".",
+      "  Only include meanings you are sure about. Never invent a Georgian word; a correct shorter list is better than a long wrong one.",
+      "- example: one simple, natural German sentence (level A2-B1) using the lemma in its most common meaning.",
+      "- example_ka: its accurate Georgian translation.",
+      "- note: a short learning tip in English with German forms where useful. Nouns: plural rule (e.g. \"Umlaut + -er\"). Irregular or separable verbs: Präteritum, Partizip II and haben/sein (e.g. \"ging, ist gegangen\"). Adjectives: Komparativ/Superlativ if irregular. Otherwise \"\".",
+      "",
+      "Return only the JSON object."
+    ].join("\n");
+
+    const RESPONSE_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        de: { type: "STRING" },
+        pos: { type: "STRING" },
+        gender: { type: "STRING" },
+        de_plural: { type: "STRING" },
+        ka_plural: { type: "STRING" },
+        meanings: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { ka: { type: "STRING" }, hint: { type: "STRING" } },
+            required: ["ka"]
+          }
+        },
+        example: { type: "STRING" },
+        example_ka: { type: "STRING" },
+        note: { type: "STRING" }
+      },
+      required: ["de", "pos", "gender", "meanings"]
+    };
+
+    /* ---------- helpers ---------- */
+    const load = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full / blocked */ } };
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+    function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function lowerFirst(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+    function normSg(v) { return String(v || "").trim().replace(/^(der|die|das)\s+/i, "").trim(); }
+    function shuffle(a) {
+      const r = [...a];
+      for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+      return r;
+    }
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function splitKa(s) {
+      const out = [];
+      String(s || "").split(/[,;،、]+/).map((x) => x.trim()).filter(Boolean).forEach((x) => { if (!out.includes(x)) out.push(x); });
+      return out;
+    }
+
+    function fmtPlural(pl, sg) {
+      const raw = String(pl || "").trim();
+      if (!raw) return "";
+      if (/^die\s+/i.test(raw)) return `die ${cap(raw.replace(/^die\s+/i, "").trim())}`;
+      const base = normSg(sg);
+      if (raw.startsWith("-") && base) return `die ${cap(base + raw.slice(1))}`;
+      return `die ${cap(raw)}`;
+    }
+
+    function kaPluralFallback(ka) {
+      const c = String(ka || "").trim();
+      if (!c) return "";
+      if (c.endsWith("ები")) return c;
+      if (/[აეიოუ]$/.test(c)) return c.slice(0, -1) + "ები";
+      return c + "ები";
+    }
+
+    const kaText = (w) => w.meanings.map((m) => m.ka).join(", ");
+    const displayDe = (w) => (w.pos === "noun" && w.gender ? `${w.gender} ${w.de}` : w.de);
+
+    /* Convert older saved entries (noun-only format) to the new format */
+    function migrate(w) {
+      const gender = ["der", "die", "das"].includes(w.gender) ? w.gender : "";
+      const pos = POS_LIST.includes(w.pos) ? w.pos : (gender ? "noun" : "other");
+      const meanings = Array.isArray(w.meanings)
+        ? w.meanings.map((m) => ({ ka: String(m?.ka || "").trim(), hint: String(m?.hint || "") })).filter((m) => m.ka)
+        : splitKa(w.ka).map((k) => ({ ka: k, hint: "" }));
+      return {
+        id: String(w.id || `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+        pos,
+        gender: pos === "noun" ? gender : "",
+        de: String(w.de ?? normSg(w.de_singular) ?? "").trim(),
+        de_plural: pos === "noun" ? String(w.de_plural || "") : "",
+        meanings,
+        ka_plural: pos === "noun" ? String(w.ka_plural || "") : "",
+        example: String(w.example || ""),
+        example_ka: String(w.example_ka || ""),
+        note: String(w.note || ""),
+        reviewed: !!w.reviewed
+      };
+    }
+
+    /* ---------- state ---------- */
+    let library = load(KEYS.library, STARTER).map(migrate).filter((w) => w.de);
+    save(KEYS.library, library);
+    let cache = load(KEYS.cache, {});
+    let settings = { proxyUrl: "", apiKey: "", model: DEFAULT_MODEL, autoTranslate: true, ...load(KEYS.settings, {}) };
+    // An old proxy URL that points to Google itself can never work (wrong request format) -> drop it.
+    if (/googleapis\.com/i.test(settings.proxyUrl || "")) { settings.proxyUrl = ""; save(KEYS.settings, settings); }
+
+    let selectedArticle = "";
+    let currentFilter = "all";
+    let editingId = null;
+    const touched = new Set();       // fields the user typed in himself -> auto-fill won't overwrite them
+    let suggestions = [];            // meanings offered by the AI (or the saved ones when editing)
+    let hints = {};                  // ka -> german hint
+
+    let score = { ok: 0, total: 0 };
+    let currentQ = null;
+    let answered = false;
+    let selectedTokens = [];
+    let selectedOpt = null;
+
+    /* ---------- status ---------- */
+    function setStatus(msg, cls = "") {
+      const el = $("status-box");
+      el.textContent = msg;
+      el.className = `status ${cls}`;
+    }
+    function setLookup(msg, cls = "") {
+      const el = $("lookup-status");
+      el.textContent = msg;
+      el.className = `status ${cls}`;
+      el.style.marginTop = "6px";
+    }
+
+    /* ---------- article / type UI ---------- */
+    function setArticleUI(art) {
+      selectedArticle = ["der", "die", "das"].includes(art) ? art : "";
+      document.querySelectorAll(".art-btn").forEach((b) => b.classList.toggle("active", b.dataset.art === selectedArticle));
+    }
+    document.querySelectorAll(".art-btn").forEach((b) => {
+      b.addEventListener("click", () => { setArticleUI(b.dataset.art); touched.add("article"); });
+    });
+
+    function applyPosUI() {
+      const noun = $("pos-select").value === "noun";
+      ["article-field", "plural-field", "ka-plural-field"].forEach((id) => $(id).classList.toggle("hidden", !noun));
+    }
+    $("pos-select").addEventListener("change", () => { touched.add("pos"); applyPosUI(); });
+
+    /* ---------- tabs ---------- */
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "exercises-tab") buildQuestion();
+      });
+    });
+
+    /* ---------- settings ---------- */
+    function hydrateSettings() {
+      $("proxy-url-input").value = settings.proxyUrl || "";
+      $("api-key-input").value = settings.apiKey || "";
+      $("model-input").value = settings.model || DEFAULT_MODEL;
+      $("auto-toggle").checked = settings.autoTranslate !== false;
+    }
+    $("save-settings-btn").addEventListener("click", () => {
+      settings = {
+        ...settings,
+        proxyUrl: $("proxy-url-input").value.trim(),
+        apiKey: $("api-key-input").value.trim(),
+        model: $("model-input").value.trim() || DEFAULT_MODEL
+      };
+      save(KEYS.settings, settings);
+      setStatus("Settings saved.", "ok");
+    });
+    $("clear-proxy-btn").addEventListener("click", () => {
+      $("proxy-url-input").value = "";
+      settings.proxyUrl = "";
+      save(KEYS.settings, settings);
+      setStatus("Proxy cleared.", "ok");
+    });
+    $("clear-cache-btn").addEventListener("click", () => {
+      cache = {};
+      save(KEYS.cache, cache);
+      setStatus("Cache cleared.", "ok");
+    });
+    $("auto-toggle").addEventListener("change", () => {
+      settings.autoTranslate = $("auto-toggle").checked;
+      save(KEYS.settings, settings);
+    });
+
+    /* ---------- AI lookup ---------- */
+    function isHttpUrl(u) {
+      try { const p = new URL(u); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
+    }
+
+    function parseJsonLoose(txt) {
+      const clean = String(txt || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+      try { return JSON.parse(clean); } catch { /* try to cut the object out */ }
+      const m = clean.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error("The AI answer was not valid JSON. Try again.");
+      return JSON.parse(m[0]);
+    }
+
+    function cleanResult(r) {
+      if (!r || typeof r !== "object") throw new Error("Empty answer from AI.");
+      const pos = POS_LIST.includes(r.pos) ? r.pos : "other";
+      const gender = pos === "noun" && ["der", "die", "das"].includes(r.gender) ? r.gender : "";
+
+      const meanings = [];
+      (Array.isArray(r.meanings) ? r.meanings : []).forEach((m) => {
+        const ka = typeof m === "string" ? m : m?.ka;
+        const hint = typeof m === "string" ? "" : String(m?.hint || "").trim();
+        splitKa(ka).forEach((k) => { if (!meanings.some((x) => x.ka === k)) meanings.push({ ka: k, hint }); });
+      });
+      if (!meanings.length) throw new Error("No translation returned. Check the spelling or try ✦ Translate again.");
+
+      const badPl = (s) => !s || /^(-|—|–|none|n\/a|kein plural)$/i.test(String(s).trim());
+      return {
+        de: String(r.de || "").trim(),
+        pos,
+        gender,
+        de_plural: pos === "noun" && !badPl(r.de_plural) ? String(r.de_plural).trim() : "",
+        ka_plural: pos === "noun" && !badPl(r.ka_plural) ? String(r.ka_plural).trim() : "",
+        meanings: meanings.slice(0, 8),
+        example: String(r.example || "").trim(),
+        example_ka: String(r.example_ka || "").trim(),
+        note: String(r.note || "").trim()
+      };
+    }
+
+    async function callGemini(word, signal) {
+      const proxy = (settings.proxyUrl || "").trim();
+
+      // Optional own proxy: receives {word, system} and must answer with the same JSON shape as RESPONSE_SCHEMA.
+      if (proxy) {
+        if (!isHttpUrl(proxy)) throw new Error("Invalid Proxy URL.");
+        const res = await fetch(proxy, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ word, system: SYSTEM_PROMPT }),
+          signal
+        });
+        if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+        return cleanResult(await res.json());
+      }
+
+      if (!settings.apiKey) throw new Error("Add your Gemini API key in API Settings (and press Save settings).");
+      const model = settings.model || DEFAULT_MODEL;
+
+      const body = {
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text: `German word: "${word}"` }] }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA
+        }
+      };
+
+      const res = await fetch(`${GEMINI_BASE}${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": settings.apiKey },
+        body: JSON.stringify(body),
+        signal
+      });
+
+      if (!res.ok) {
+        let detail = "";
+        try { detail = (await res.json())?.error?.message || ""; } catch { /* ignore */ }
+        if (res.status === 429) throw new Error("Too many requests / quota reached. Wait a moment and try again.");
+        throw new Error(`Gemini error ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`);
+      }
+
+      const data = await res.json();
+      if (data?.promptFeedback?.blockReason) throw new Error(`Request blocked: ${data.promptFeedback.blockReason}`);
+      const txt = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+      return cleanResult(parseJsonLoose(txt));
+    }
+
+    /* ---------- lookup flow ---------- */
+    let lookupSeq = 0;
+    let lookupCtl = null;
+    let debounceT = null;
+
+    function renderSuggestions() {
+      const box = $("suggest-box");
+      if (!suggestions.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const cur = new Set(splitKa($("ka-input").value));
+      box.classList.remove("hidden");
+      box.innerHTML =
+        `<div class="suggest-title">Meanings — tap to add / remove</div>` +
+        suggestions.map((m, i) =>
+          `<button type="button" class="sug ${cur.has(m.ka) ? "on" : ""}" data-i="${i}"><span>${esc(m.ka)}</span>${m.hint ? `<small>${esc(m.hint)}</small>` : ""}</button>`
+        ).join("");
+    }
+
+    $("suggest-box").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sug");
+      if (!btn) return;
+      const m = suggestions[Number(btn.dataset.i)];
+      if (!m) return;
+      const list = splitKa($("ka-input").value);
+      const idx = list.indexOf(m.ka);
+      if (idx >= 0) list.splice(idx, 1); else list.push(m.ka);
+      $("ka-input").value = list.join(", ");
+      renderSuggestions();
+    });
+
+    function applyResult(res, typedWord) {
+      const can = (k) => !touched.has(k);
+
+      if (res.de && $("de-input").value.trim().toLowerCase() === typedWord.toLowerCase()) {
+        $("de-input").value = res.de;      // show the corrected dictionary form
+      }
+      if (can("pos")) $("pos-select").value = res.pos;
+      applyPosUI();
+      const noun = $("pos-select").value === "noun";
+
+      if (can("article")) setArticleUI(noun ? res.gender : "");
+      if (can("plural")) $("de-pl-input").value = noun ? fmtPlural(res.de_plural, res.de) : "";
+      if (can("kapl")) $("ka-pl-input").value = noun ? res.ka_plural : "";
+      if (can("ka")) $("ka-input").value = res.meanings.map((m) => m.ka).join(", ");
+      if (can("example")) $("example-input").value = res.example;
+      if (can("exka")) $("example-ka-input").value = res.example_ka;
+      if (can("note")) $("note-input").value = res.note;
+
+      suggestions = res.meanings;
+      hints = {};
+      res.meanings.forEach((m) => { hints[m.ka] = m.hint; });
+      renderSuggestions();
+    }
+
+    async function runLookup({ force = false } = {}) {
+      const word = normSg($("de-input").value);
+      if (!word) { setLookup("Enter a German word first.", "warn"); return; }
+
+      if (force) touched.clear();
+      if (lookupCtl) lookupCtl.abort();
+      lookupCtl = new AbortController();
+      const seq = ++lookupSeq;
+      $("generate-btn").disabled = true;
+      setLookup("Translating…", "warn");
+
+      try {
+        const key = word.toLowerCase();
+        let res = force ? null : cache[key];
+        if (!res) {
+          res = await callGemini(word, lookupCtl.signal);
+          cache[key] = res;
+          save(KEYS.cache, cache);
+        }
+        if (seq !== lookupSeq) return;
+        applyResult(res, word);
+        const n = res.meanings.length;
+        setLookup(`Done — ${n} meaning${n === 1 ? "" : "s"} found.`, "ok");
+      } catch (e) {
+        if (e.name === "AbortError" || seq !== lookupSeq) return;
+        setLookup(e.message || "Translation failed.", "err");
+      } finally {
+        if (seq === lookupSeq) $("generate-btn").disabled = false;
+      }
+    }
+
+    $("generate-btn").addEventListener("click", () => runLookup({ force: true }));
+
+    // typing a German word -> translate automatically after a short pause
+    $("de-input").addEventListener("input", () => {
+      clearTimeout(debounceT);
+      const word = normSg($("de-input").value);
+      if (!word) {
+        if (lookupCtl) lookupCtl.abort();
+        lookupSeq++;
+        suggestions = []; hints = {}; renderSuggestions(); setLookup("");
+        $("generate-btn").disabled = false;
+        return;
+      }
+      if (editingId || !$("auto-toggle").checked || word.length < 2) return;
+      debounceT = setTimeout(() => runLookup(), 800);
+    });
+
+    // remember which fields the user typed in himself
+    [["de-pl-input", "plural"], ["ka-pl-input", "kapl"], ["example-input", "example"],
+     ["example-ka-input", "exka"], ["note-input", "note"]].forEach(([id, key]) => {
+      $(id).addEventListener("input", () => touched.add(key));
+    });
+    $("ka-input").addEventListener("input", () => { touched.add("ka"); renderSuggestions(); });
+
+    /* ---------- save / update ---------- */
+    function resetForm() {
+      clearTimeout(debounceT);
+      if (lookupCtl) lookupCtl.abort();
+      lookupSeq++;
+      editingId = null;
+      touched.clear();
+      suggestions = [];
+      hints = {};
+      $("form-kicker").textContent = "New entry";
+      $("form-title").textContent = "Add a word";
+      $("submit-btn").textContent = "Save word";
+      $("cancel-edit-btn").style.display = "none";
+      $("word-form").reset();
+      $("auto-toggle").checked = settings.autoTranslate !== false;
+      $("generate-btn").disabled = false;
+      setArticleUI("");
+      applyPosUI();
+      renderSuggestions();
+      setLookup("");
+    }
+
+    $("cancel-edit-btn").addEventListener("click", () => { resetForm(); setStatus(""); });
+
+    $("word-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pos = $("pos-select").value;
+      const rawDe = $("de-input").value.trim();
+      let de;
+      if (pos === "noun") de = cap(normSg(rawDe));
+      else if (pos === "other") de = rawDe;
+      else de = lowerFirst(rawDe);
+
+      const kaList = splitKa($("ka-input").value);
+      if (!de) return setStatus("Enter a German word.", "warn");
+      if (!kaList.length) return setStatus("Enter at least one Georgian meaning (or wait for auto-translate).", "warn");
+
+      const noun = pos === "noun";
+      const meanings = kaList.map((k) => ({ ka: k, hint: hints[k] || "" }));
+      const rawPl = $("de-pl-input").value.trim();
+
+      const entry = {
+        pos,
+        gender: noun ? selectedArticle : "",
+        de,
+        de_plural: noun && rawPl ? fmtPlural(rawPl, de) : "",
+        meanings,
+        ka_plural: noun ? ($("ka-pl-input").value.trim() || kaPluralFallback(kaList[0])) : "",
+        example: $("example-input").value.trim(),
+        example_ka: $("example-ka-input").value.trim(),
+        note: $("note-input").value.trim()
+      };
+
+      if (editingId) {
+        library = library.map((w) => (w.id === editingId ? { ...w, ...entry } : w));
+        save(KEYS.library, library);
+        render();
+        resetForm();
+        setStatus("Updated and saved.", "ok");
+        return;
+      }
+
+      const dupe = library.some((w) => w.de.toLowerCase() === de.toLowerCase() && w.pos === pos);
+      if (dupe && !confirm(`"${de}" is already in your library. Add it again?`)) return;
+
+      library.unshift({ id: `w_${Date.now()}`, ...entry, reviewed: false });
+      save(KEYS.library, library);
+      render();
+      resetForm();
+      setStatus("Saved to library.", "ok");
+    });
+
+    /* ---------- filter & search ---------- */
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+    $("search-input").addEventListener("input", render);
+
+    /* ---------- card actions ---------- */
+    $("cards-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      const card = e.target.closest(".word-card");
+      if (!btn || !card) return;
+      const id = card.dataset.id;
+      const action = btn.dataset.action;
+
+      if (action === "edit") {
+        const w = library.find((x) => x.id === id);
+        if (!w) return;
+        resetForm();
+        editingId = w.id;
+        ["pos", "article", "plural", "kapl", "ka", "example", "exka", "note"].forEach((k) => touched.add(k));
+        $("de-input").value = w.de;
+        $("pos-select").value = w.pos;
+        applyPosUI();
+        setArticleUI(w.gender);
+        $("de-pl-input").value = w.de_plural || "";
+        $("ka-input").value = kaText(w);
+        $("ka-pl-input").value = w.ka_plural || "";
+        $("example-input").value = w.example || "";
+        $("example-ka-input").value = w.example_ka || "";
+        $("note-input").value = w.note || "";
+        suggestions = w.meanings.map((m) => ({ ...m }));
+        hints = {};
+        w.meanings.forEach((m) => { hints[m.ka] = m.hint; });
+        renderSuggestions();
+        $("form-kicker").textContent = "Editing entry";
+        $("form-title").textContent = "Edit word";
+        $("submit-btn").textContent = "Update word";
+        $("cancel-edit-btn").style.display = "inline-block";
+        setStatus("Editing mode: changes update this card.", "warn");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "toggle-review") {
+        library = library.map((w) => (w.id === id ? { ...w, reviewed: !w.reviewed } : w));
+        save(KEYS.library, library);
+        render();
+      } else if (action === "delete") {
+        library = library.filter((w) => w.id !== id);
+        save(KEYS.library, library);
+        if (editingId === id) resetForm();
+        render();
+      }
+    });
+
+    /* ---------- export / import ---------- */
+    $("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(library, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wortschatz.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    $("import-input").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const arr = JSON.parse(await f.text());
+        if (!Array.isArray(arr)) throw new Error("JSON must be an array.");
+        const ids = new Set(library.map((w) => w.id));
+        const incoming = arr.map(migrate).filter((w) => w.de && w.meanings.length).map((w) => {
+          if (ids.has(w.id)) w.id = `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          ids.add(w.id);
+          return w;
+        });
+        library = [...incoming, ...library];
+        save(KEYS.library, library);
+        render();
+        setStatus(`Imported ${incoming.length} words.`, "ok");
+      } catch (err) {
+        setStatus(err.message, "err");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    /* ---------- render library ---------- */
+    function render() {
+      const total = library.length;
+      const reviewed = library.filter((w) => w.reviewed).length;
+      $("stat-total").textContent = total;
+      $("stat-reviewed").textContent = reviewed;
+      $("stat-todo").textContent = total - reviewed;
+
+      const q = $("search-input").value.trim().toLowerCase();
+      const list = library.filter((w) => {
+        if (currentFilter === "reviewed" && !w.reviewed) return false;
+        if (currentFilter === "unreviewed" && w.reviewed) return false;
+        if (!q) return true;
+        const hay = [w.de, w.de_plural, w.ka_plural, w.example, w.example_ka, w.note, kaText(w), w.meanings.map((m) => m.hint).join(" ")];
+        return hay.some((v) => String(v || "").toLowerCase().includes(q));
+      });
+
+      $("words-meta").textContent = `${list.length} words`;
+
+      if (!list.length) {
+        $("cards-grid").innerHTML = `<div class="panel" style="grid-column:1/-1; color:var(--muted);">No words match this filter.</div>`;
+        return;
+      }
+
+      $("cards-grid").innerHTML = list.map((w) => {
+        const badge = w.pos === "noun" && w.gender
+          ? `<span class="art-badge art-${w.gender}">${w.gender}</span>`
+          : `<span class="art-badge art-pos">${POS_LABEL[w.pos] || "other"}</span>`;
+
+        const multi = w.meanings.length > 1;
+        const meaningsHtml = multi
+          ? `<ol class="mlist">${w.meanings.map((m) => `<li>${esc(m.ka)}${m.hint ? `<span class="hint">${esc(m.hint)}</span>` : ""}</li>`).join("")}</ol>`
+          : `<span>${esc(w.meanings[0].ka)}${w.meanings[0].hint ? `<span class="hint">${esc(w.meanings[0].hint)}</span>` : ""}</span>`;
+
+        const plRow = w.pos === "noun" && w.de_plural
+          ? `<div class="meta-line"><span class="meta-key">Plural</span><span>${esc(w.de_plural)}</span></div>` : "";
+        const kaPlRow = w.pos === "noun" && w.ka_plural
+          ? `<div class="meta-line"><span class="meta-key">მრავლ.</span><span>${esc(w.ka_plural)}</span></div>` : "";
+        const example = w.example
+          ? `<div class="example-quote">${esc(w.example)}${w.example_ka ? `<span class="ex-ka">${esc(w.example_ka)}</span>` : ""}</div>` : "";
+        const note = w.note ? `<div class="note-line">💡 ${esc(w.note)}</div>` : "";
+
+        return `
+          <article class="word-card" data-id="${esc(w.id)}">
+            <div>
+              <div class="word-head">
+                ${badge}
+                <span class="word-title">${esc(w.de)}</span>
+              </div>
+              ${plRow}
+              <div class="meta-line"><span class="meta-key">ქართული</span>${meaningsHtml}</div>
+              ${kaPlRow}
+              ${example}
+              ${note}
+            </div>
+            <div class="card-foot">
+              <button type="button" class="review-toggle ${w.reviewed ? "checked" : ""}" data-action="toggle-review">
+                <span>${w.reviewed ? "☑" : "☐"}</span>
+                <span>${w.reviewed ? "Reviewed" : "Mark reviewed"}</span>
+              </button>
+              <div class="card-actions">
+                <button type="button" class="btn-light" data-action="edit">Edit</button>
+                <button type="button" class="btn-danger-lite" data-action="delete">Delete</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* ---------- exercises ---------- */
+    function noPool(msg) {
+      currentQ = null;
+      $("quiz-prompt").innerHTML = `<div style="color:var(--muted);">${esc(msg)}</div>`;
+      $("quiz-input-area").innerHTML = "";
+    }
+
+    function buildQuestion() {
+      const mode = $("exercise-mode").value;
+      answered = false;
+      currentQ = null;
+      selectedTokens = [];
+      selectedOpt = null;
+      $("quiz-feedback").textContent = "";
+      $("quiz-feedback").className = "status";
+      $("reset-chips-btn").style.display = "none";
+      $("quiz-input-area").innerHTML = "";
+
+      if (mode === "sentence") {
+        const tpl = pick(TEMPLATES);
+        currentQ = { mode, answer: tpl.tokens.join(" "), tokens: shuffle(tpl.tokens) };
+        $("quiz-prompt").innerHTML = `<div style="color:var(--muted);">${esc(tpl.ka)}</div><div class="word-title" id="q-preview" style="margin-top:6px;">...</div>`;
+        $("reset-chips-btn").style.display = "inline-block";
+        renderChips();
+        return;
+      }
+
+      if (mode === "translate") {
+        const pool = library.filter((w) => w.meanings.length);
+        if (!pool.length) return noPool("Add some words first.");
+        const w = pick(pool);
+        const accept = new Set(w.meanings.map((m) => m.ka));
+        const correct = pick(w.meanings).ka;
+        const others = shuffle([...new Set(library.flatMap((x) => x.meanings.map((m) => m.ka)))].filter((k) => !accept.has(k))).slice(0, 3);
+        if (!others.length) return noPool("Add at least two different words for this exercise.");
+        currentQ = { mode, answer: correct, accept, options: shuffle([correct, ...others]) };
+        $("quiz-prompt").innerHTML = `<div class="word-title">${esc(displayDe(w))}</div><div style="color:var(--muted);">${esc(POS_LABEL[w.pos] || "")}</div>`;
+        renderOptions();
+        return;
+      }
+
+      if (mode === "plural") {
+        const pool = library.filter((w) => w.pos === "noun" && w.de_plural);
+        if (!pool.length) return noPool("Add some nouns with a plural first.");
+        const w = pick(pool);
+        currentQ = { mode, answer: w.de_plural };
+        $("quiz-prompt").innerHTML = `<div class="word-title">${esc(displayDe(w))}</div><div style="color:var(--muted);">${esc(w.meanings[0].ka)}</div>`;
+        $("quiz-input-area").innerHTML = `<div class="field"><input id="q-input" type="text" placeholder="die ..." autocomplete="off" /></div>`;
+        return;
+      }
+
+      // article
+      const pool = library.filter((w) => w.pos === "noun" && w.gender);
+      if (!pool.length) return noPool("Add some nouns with an article first.");
+      const w = pick(pool);
+      currentQ = { mode, answer: w.gender };
+      $("quiz-prompt").innerHTML = `<div class="word-title">___ ${esc(w.de)}</div><div style="color:var(--muted);">${esc(w.meanings[0].ka)}</div>`;
+      $("quiz-input-area").innerHTML = `<div class="field"><select id="q-input"><option value="der">der</option><option value="die">die</option><option value="das">das</option></select></div>`;
+    }
+
+    function renderOptions() {
+      $("quiz-input-area").innerHTML = `<div class="chips">${currentQ.options.map((o, i) =>
+        `<button type="button" class="chip ${selectedOpt === o ? "sel" : ""}" data-opt="${i}">${esc(o)}</button>`).join("")}</div>`;
+    }
+
+    function renderChips() {
+      const used = {};
+      selectedTokens.forEach((t) => (used[t] = (used[t] || 0) + 1));
+      const total = {};
+      currentQ.tokens.forEach((t) => (total[t] = (total[t] || 0) + 1));
+      const prev = $("q-preview");
+      if (prev) prev.textContent = selectedTokens.length ? selectedTokens.join(" ") : "...";
+      const seen = {};
+      $("quiz-input-area").innerHTML = `<div class="chips">${currentQ.tokens.map((t, i) => {
+        seen[t] = (seen[t] || 0) + 1;
+        const isUsed = seen[t] <= (used[t] || 0);
+        return `<button type="button" class="chip ${isUsed ? "used" : ""}" data-tok="${esc(t)}" data-i="${i}">${esc(t)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    $("quiz-input-area").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip || !currentQ || answered) return;
+      if (currentQ.mode === "sentence" && chip.dataset.tok !== undefined) {
+        selectedTokens.push(chip.dataset.tok);
+        renderChips();
+      } else if (currentQ.mode === "translate" && chip.dataset.opt !== undefined) {
+        selectedOpt = currentQ.options[Number(chip.dataset.opt)];
+        renderOptions();
+      }
+    });
+
+    $("quiz-input-area").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("check-answer-btn").click(); }
+    });
+
+    $("reset-chips-btn").addEventListener("click", () => {
+      if (currentQ?.mode !== "sentence" || answered) return;
+      selectedTokens = [];
+      renderChips();
+    });
+
+    const normPl = (s) => String(s || "").trim().toLowerCase().replace(/^die\s+/, "");
+
+    $("check-answer-btn").addEventListener("click", () => {
+      if (!currentQ || answered) return;
+      let ok = false;
+      let expected = currentQ.answer;
+
+      if (currentQ.mode === "sentence") {
+        ok = selectedTokens.join(" ").trim().toLowerCase() === String(currentQ.answer).toLowerCase();
+      } else if (currentQ.mode === "plural") {
+        ok = normPl($("q-input")?.value) === normPl(currentQ.answer);
+      } else if (currentQ.mode === "translate") {
+        if (selectedOpt === null) { $("quiz-feedback").textContent = "Pick an option first."; $("quiz-feedback").className = "status warn"; return; }
+        ok = currentQ.accept.has(selectedOpt);
+        expected = [...currentQ.accept].join(", ");
+      } else {
+        ok = ($("q-input")?.value || "") === currentQ.answer;
+      }
+
+      answered = true;
+      score.total += 1;
+      if (ok) score.ok += 1;
+      $("score-badge").textContent = `Score: ${score.ok} / ${score.total}`;
+      $("quiz-feedback").textContent = ok ? "Correct!" : `Expected: ${expected}`;
+      $("quiz-feedback").className = `status ${ok ? "ok" : "err"}`;
+    });
+
+    $("exercise-mode").addEventListener("change", buildQuestion);
+    $("next-question-btn").addEventListener("click", buildQuestion);
+
+    /* ---------- init ---------- */
+    hydrateSettings();
+    resetForm();
+    render();
+  </script>
+</body>
+</html>
