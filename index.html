@@ -827,7 +827,7 @@
             </div>
 
             <div class="field">
-              <label for="ka-input">Georgian (meanings, separated by commas)</label>
+              <label for="ka-input">Georgian word / meanings</label>
               <input id="ka-input" type="text" placeholder="ვაშლი" required />
             </div>
             <div id="suggest-box" class="suggest-box hidden"></div>
@@ -858,35 +858,40 @@
               <input id="de-pl-input" type="text" placeholder="die Äpfel" />
             </div>
 
-            <div class="field" id="ka-plural-field">
-              <label for="ka-pl-input">Georgian plural</label>
-              <input id="ka-pl-input" type="text" placeholder="ვაშლები" />
-            </div>
+            <details style="margin: 10px 0 14px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; background: var(--surface-soft);">
+              <summary style="cursor:pointer; font-size:0.78rem; font-weight:600; color:var(--muted);">მეტი დეტალი (გამოთქმა, მაგალითი, შენიშვნა)</summary>
+              <div style="margin-top:12px;">
+                <div class="field" id="ka-plural-field">
+                  <label for="ka-pl-input">Georgian plural</label>
+                  <input id="ka-pl-input" type="text" placeholder="ვაშლები" />
+                </div>
 
-            <div class="field">
-              <label for="ipa-input">Pronunciation (IPA)</label>
-              <input id="ipa-input" type="text" placeholder="[ˈapfl̩]" />
-            </div>
+                <div class="field">
+                  <label for="ipa-input">Pronunciation (IPA)</label>
+                  <input id="ipa-input" type="text" placeholder="[ˈapfl̩]" />
+                </div>
 
-            <div class="field">
-              <label for="ka-read-input">Reads like (Georgian letters)</label>
-              <input id="ka-read-input" type="text" placeholder="აფ-ფელ" />
-            </div>
+                <div class="field">
+                  <label for="ka-read-input">Reads like (Georgian letters)</label>
+                  <input id="ka-read-input" type="text" placeholder="აფ-ფელ" />
+                </div>
 
-            <div class="field">
-              <label for="example-input">Example sentence</label>
-              <input id="example-input" type="text" placeholder="Der Apfel liegt auf dem Tisch." />
-            </div>
+                <div class="field">
+                  <label for="example-input">Example sentence</label>
+                  <input id="example-input" type="text" placeholder="Der Apfel liegt auf dem Tisch." />
+                </div>
 
-            <div class="field">
-              <label for="example-ka-input">Example translation (Georgian)</label>
-              <input id="example-ka-input" type="text" placeholder="ვაშლი მაგიდაზე დევს." />
-            </div>
+                <div class="field">
+                  <label for="example-ka-input">Example translation (Georgian)</label>
+                  <input id="example-ka-input" type="text" placeholder="ვაშლი მაგიდაზე დევს." />
+                </div>
 
-            <div class="field">
-              <label for="note-input">Note / Rule (optional)</label>
-              <textarea id="note-input" placeholder="Umlaut (a → ä)"></textarea>
-            </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="note-input">Note / Rule (optional)</label>
+                  <textarea id="note-input" placeholder="Umlaut (a → ä)"></textarea>
+                </div>
+              </div>
+            </details>
 
             <div class="submit-row">
               <button type="submit" class="btn-dark" id="submit-btn">Save word</button>
