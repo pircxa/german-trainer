@@ -564,6 +564,12 @@
       border-color: var(--ink-btn);
       background: var(--surface);
     }
+    .mcq-btn.selected {
+      border-color: var(--ink-btn);
+      background: var(--surface);
+      box-shadow: 0 0 0 2px var(--ink-btn);
+      font-weight: 600;
+    }
     .mcq-key {
       position: absolute;
       left: 14px;
@@ -586,12 +592,14 @@
       border-color: var(--ok-border);
       color: var(--ok-fg);
       font-weight: 600;
+      box-shadow: none;
     }
     .mcq-btn.wrong {
       background: var(--err-bg);
       border-color: var(--err-border);
       color: var(--err-fg);
       font-weight: 600;
+      box-shadow: none;
     }
 
     .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; justify-content: center; }
@@ -871,7 +879,7 @@
       <div class="exercises-wrap">
         <div class="eyebrow">Übungen</div>
         <h1>Exercises</h1>
-        <p class="lead">10-question sessions, instant 2×2 feedback, keyboard shortcuts (1–4, Enter), flashcards, and targeted tests on selected or missed words.</p>
+        <p class="lead">10-question sessions, two-step check (შემოწმება → შემდეგი), keyboard shortcuts (1–4, Enter), flashcards, and targeted tests on selected or missed words.</p>
 
         <div class="quiz-card">
           <div class="mode-bar" id="mode-bar">
@@ -905,9 +913,9 @@
             <div id="quiz-input-area"></div>
 
             <div class="submit-row" id="quiz-controls">
-              <button type="button" class="btn-dark" id="check-answer-btn">Check answer</button>
+              <button type="button" class="btn-dark" id="check-answer-btn" data-state="check">შემოწმება</button>
               <button type="button" class="btn-light" id="reset-chips-btn" style="display:none;">Reset</button>
-              <button type="button" class="btn-dark hidden" id="next-question-btn">Next →</button>
+              <button type="button" class="btn-dark hidden" id="next-question-btn">შემდეგი →</button>
             </div>
 
             <div class="flash-actions hidden" id="flash-actions">
@@ -944,13 +952,6 @@
       { id: "2", pos: "noun", gender: "die", de: "Wohnung", de_plural: "die Wohnungen", meanings: [{ ka: "ბინა", hint: "" }], ka_plural: "ბინები", example: "Die Wohnung ist sehr hell und ruhig.", example_ka: "ბინა ძალიან ნათელი და მშვიდია.", note: "-en", reviewed: false },
       { id: "3", pos: "noun", gender: "das", de: "Buch", de_plural: "die Bücher", meanings: [{ ka: "წიგნი", hint: "" }], ka_plural: "წიგნები", example: "Ich lese gerade ein gutes Buch.", example_ka: "ახლა კარგ წიგნს ვკითხულობ.", note: "Umlaut + -er", reviewed: false },
       { id: "4", pos: "noun", gender: "der", de: "Freund", de_plural: "die Freunde", meanings: [{ ka: "მეგობარი", hint: "" }], ka_plural: "მეგობრები", example: "Mein Freund wohnt in Berlin.", example_ka: "ჩემი მეგობარი ბერლინში ცხოვრობს.", note: "-e", reviewed: true }
-    ];
-
-    const TEMPLATES = [
-      { tokens: ["Woher", "kommst", "du?"], ka: "საიდან ხარ?" },
-      { tokens: ["Wo", "wohnen", "Sie?"], ka: "სად ცხოვრობთ?" },
-      { tokens: ["Wie", "heißen", "Sie?"], ka: "რა გქვიათ?" },
-      { tokens: ["Isst", "du", "gern", "Äpfel?"], ka: "გიყვარს ვაშლები?" }
     ];
 
     const SYSTEM_PROMPT = [
@@ -1120,7 +1121,7 @@
     });
 
     /* ---------- audio ---------- */
-    const APP_VERSION = "v8";
+    const APP_VERSION = "v9";
     let deVoice = null;
     const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
     function pickVoice() {
@@ -1631,7 +1632,7 @@
       }).join("");
     }
 
-    /* ---------- Exercises: 10-Q session + Flashcards + Re-queue ---------- */
+    /* ---------- Exercises: 10-Q session + Flashcards + Two-step check ---------- */
     let currentMode = "translate";
     let currentPool = "all";
     let queue = [];
@@ -1653,14 +1654,29 @@
       return [...library];
     }
 
+    function buildSentenceItems(words, count) {
+      const withSentences = words.filter((w) => String(w.example || "").trim().split(/\s+/).length >= 3);
+      if (!withSentences.length) return [];
+      const pool = shuffle(withSentences);
+      const items = [];
+      for (let i = 0; i < Math.min(count, pool.length); i++) {
+        const w = pool[i];
+        const tokens = w.example.trim().split(/\s+/);
+        items.push({ type: "sentence", word: w, tokens, ka: w.example_ka || w.de });
+      }
+      return items;
+    }
+
     function startSession(customWords = null) {
       $("summary-area").classList.add("hidden");
       $("quiz-body").classList.remove("hidden");
 
+      const rawPool = customWords && customWords.length ? [...customWords] : getPoolWords();
+
       if (currentMode === "sentence") {
-        queue = Array.from({ length: SESSION_SIZE }, () => ({ type: "sentence", tpl: pick(TEMPLATES) }));
+        queue = buildSentenceItems(rawPool, SESSION_SIZE);
       } else {
-        let base = customWords && customWords.length ? [...customWords] : getPoolWords();
+        let base = [...rawPool];
         if (currentMode === "plural") base = base.filter((w) => w.pos === "noun" && w.de_plural);
         if (currentMode === "article") base = base.filter((w) => w.pos === "noun" && w.gender);
         if (currentMode === "translate") base = base.filter((w) => w.meanings.length);
@@ -1687,6 +1703,19 @@
       $("progress-label").textContent = `${shownIdx} / ${total}`;
       $("progress-fill").style.width = `${Math.min(100, (sessionAnsweredCount / total) * 100)}%`;
       $("score-badge").textContent = `Score: ${sessionCorrect} / ${sessionAnsweredCount}`;
+    }
+
+    function setCheckButtonState(mode) {
+      const btn = $("check-answer-btn");
+      if (mode === "next") {
+        btn.textContent = "შემდეგი →";
+        btn.dataset.state = "next";
+        btn.classList.remove("hidden");
+      } else {
+        btn.textContent = "შემოწმება";
+        btn.dataset.state = "check";
+        btn.classList.remove("hidden");
+      }
     }
 
     function showSummary() {
@@ -1718,7 +1747,6 @@
       $("quiz-feedback").textContent = "";
       $("quiz-feedback").className = "status";
       $("reset-chips-btn").style.display = "none";
-      $("check-answer-btn").classList.remove("hidden");
       $("next-question-btn").classList.add("hidden");
       $("flash-actions").classList.add("hidden");
       $("quiz-input-area").innerHTML = "";
@@ -1726,7 +1754,10 @@
 
       if (!queue.length || sessionIndex >= queue.length) {
         if (!queue.length) {
-          $("quiz-prompt").innerHTML = `<div class="quiz-sub">ამ ფილტრში/რეჟიმში შესაფერისი სიტყვები არ მოიძებნა.</div>`;
+          const msg = currentMode === "sentence"
+            ? "ამ ფილტრში არცერთ სიტყვას არ აქვს მაგალითი წინადადება (example). დაამატე მაგალითი ლექსიკონში."
+            : "ამ ფილტრში/რეჟიმში შესაფერისი სიტყვები არ მოიძებნა.";
+          $("quiz-prompt").innerHTML = `<div class="quiz-sub">${msg}</div>`;
           $("check-answer-btn").classList.add("hidden");
           return;
         }
@@ -1743,10 +1774,10 @@
       }
 
       if (item.type === "sentence") {
-        const tpl = item.tpl;
-        currentQ = { mode: "sentence", answer: tpl.tokens.join(" "), tokens: shuffle(tpl.tokens) };
-        $("quiz-prompt").innerHTML = `<div class="quiz-sub">${esc(tpl.ka)}</div><div class="quiz-word" id="q-preview" style="margin-top:10px;">...</div>`;
+        currentQ = { mode: "sentence", word: item.word, answer: item.tokens.join(" "), tokens: shuffle(item.tokens), isMcq: false };
+        $("quiz-prompt").innerHTML = `<div class="quiz-sub">${esc(item.ka)}</div><div class="quiz-word" id="q-preview" style="margin-top:10px;">...</div>`;
         $("reset-chips-btn").style.display = "inline-block";
+        setCheckButtonState("check");
         renderChips();
         return;
       }
@@ -1764,12 +1795,12 @@
         }
         const options = shuffle([correct, ...distractors]);
         currentQ = { mode: "translate", word: w, answer: correct, accept, options, isMcq: true };
-        $("check-answer-btn").classList.add("hidden");
         const badge = w.pos === "noun" && w.gender ? `<span class="art-badge art-${w.gender}">${w.gender}</span>` : `<span class="art-badge art-pos">${POS_LABEL[w.pos] || ""}</span>`;
         $("quiz-prompt").innerHTML = `
           <div class="word-head">${badge}<span class="quiz-word">${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(displayDe(w))}">🔊</button></div>
           <div class="quiz-sub">${w.ka_read ? esc(w.ka_read) : ""}</div>
         `;
+        setCheckButtonState("check");
         renderMcq();
         return;
       }
@@ -1777,11 +1808,11 @@
       if (item.type === "article") {
         const options = ["der", "die", "das"];
         currentQ = { mode: "article", word: w, answer: w.gender, options, isMcq: true };
-        $("check-answer-btn").classList.add("hidden");
         $("quiz-prompt").innerHTML = `
           <div class="word-head"><span class="quiz-word">___ ${esc(w.de)}</span><button type="button" class="speak" data-speak="${esc(w.de)}">🔊</button></div>
           <div class="quiz-sub">${esc(kaText(w))}</div>
         `;
+        setCheckButtonState("check");
         renderMcq();
         return;
       }
@@ -1794,6 +1825,7 @@
           <div class="quiz-sub">${esc(kaText(w))}</div>
         `;
         $("quiz-input-area").innerHTML = `<div class="field"><input id="q-input" type="text" placeholder="die ..." autocomplete="off" /></div>`;
+        setCheckButtonState("check");
         setTimeout(() => $("q-input")?.focus(), 20);
       }
     }
@@ -1821,6 +1853,7 @@
         <div class="mcq-grid">
           ${currentQ.options.map((opt, idx) => {
             let cls = "mcq-btn";
+            if (!answered && idx === selectedOptIndex) cls += " selected";
             if (answered) {
               const isCorrect = currentQ.accept ? currentQ.accept.has(opt) : opt === currentQ.answer;
               if (isCorrect) cls += " correct";
@@ -1857,7 +1890,7 @@
       if (ok) {
         sessionCorrect += 1;
         if (currentQ.word) { mistakeIds.delete(currentQ.word.id); persistMistakes(); }
-        $("quiz-feedback").textContent = "სწორია! (Enter → Next)";
+        $("quiz-feedback").textContent = "სწორია!";
         $("quiz-feedback").className = "status ok";
       } else {
         if (currentQ.word) {
@@ -1871,17 +1904,15 @@
       }
       updateSessionHeader();
       if (currentQ.isMcq) renderMcq();
-      $("check-answer-btn").classList.add("hidden");
-      $("next-question-btn").classList.remove("hidden");
+      setCheckButtonState("next");
     }
 
     function pickMcqIndex(idx) {
       if (!currentQ?.isMcq || answered || idx < 0 || idx >= currentQ.options.length) return;
       selectedOptIndex = idx;
-      const chosen = currentQ.options[idx];
-      const ok = currentQ.accept ? currentQ.accept.has(chosen) : chosen === currentQ.answer;
-      const expected = currentQ.accept ? [...currentQ.accept].join(", ") : currentQ.answer;
-      finishAnswer(ok, expected);
+      $("quiz-feedback").textContent = "";
+      $("quiz-feedback").className = "status";
+      renderMcq();
     }
 
     $("quiz-input-area").addEventListener("click", (e) => {
@@ -1903,8 +1934,21 @@
     const normPl = (s) => String(s || "").trim().toLowerCase().replace(/^die\s+/, "");
 
     $("check-answer-btn").addEventListener("click", () => {
-      if (!currentQ || answered) return;
-      if (currentQ.mode === "sentence") {
+      if (!currentQ) return;
+      if (answered || $("check-answer-btn").dataset.state === "next") {
+        return goNextQuestion();
+      }
+      if (currentQ.isMcq) {
+        if (selectedOptIndex === null) {
+          $("quiz-feedback").textContent = "ჯერ აირჩიე პასუხი.";
+          $("quiz-feedback").className = "status warn";
+          return;
+        }
+        const chosen = currentQ.options[selectedOptIndex];
+        const ok = currentQ.accept ? currentQ.accept.has(chosen) : chosen === currentQ.answer;
+        const expected = currentQ.accept ? [...currentQ.accept].join(", ") : currentQ.answer;
+        finishAnswer(ok, expected);
+      } else if (currentQ.mode === "sentence") {
         const ok = selectedTokens.join(" ").trim().toLowerCase() === currentQ.answer.toLowerCase();
         finishAnswer(ok, currentQ.answer);
       } else if (currentQ.mode === "plural") {
@@ -1964,7 +2008,7 @@
       if (!$("exercises-tab").classList.contains("active")) return;
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
-        if (e.key === "Enter" && !answered && currentQ?.mode === "plural") {
+        if (e.key === "Enter" && currentQ?.mode === "plural") {
           e.preventDefault();
           $("check-answer-btn").click();
         }
@@ -1974,7 +2018,7 @@
         pickMcqIndex(Number(e.key) - 1);
       } else if (e.key === "Enter") {
         if (answered) goNextQuestion();
-        else if (currentQ?.mode === "sentence") $("check-answer-btn").click();
+        else if (currentQ) $("check-answer-btn").click();
       }
     });
 
